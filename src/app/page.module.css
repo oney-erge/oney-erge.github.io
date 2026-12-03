@@ -283,6 +283,10 @@
 
 .projectMedia {
   position: relative;
+  /* Above the card's full-size link (.projectCardLink::after) so a loop's pause button can be clicked; clicks
+     anywhere else pass through to that link, as before. */
+  z-index: 2;
+  pointer-events: none;
   overflow: hidden;
   background: #e8e8e4;
   border-bottom: 1px solid var(--line);

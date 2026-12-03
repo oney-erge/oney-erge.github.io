@@ -1,0 +1,42 @@
+.toggle {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: #fff;
+  background: rgb(8 12 20 / 72%);
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 22%);
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0.82;
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+
+.toggle svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.toggle:hover,
+.toggle:focus-visible {
+  opacity: 1;
+  background: rgb(8 12 20 / 90%);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    transition: none;
+  }
+}
