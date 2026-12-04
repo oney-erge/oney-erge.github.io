@@ -45,10 +45,10 @@ export function ProjectVisual({ project }: { project: Project }) {
         <LoopingVideo
           src="/media/localdeploy-demo.mp4"
           poster="/media/localdeploy-poster.webp"
-          label="LocalDeploy walkthrough showing hardware-aware recommendations, deployment, chat, benchmarks, and monitoring"
+          label="LocalDeploy on an RTX 5090: models recommended for the machine, Qwen3.6 35B-A3B fetched and started with one click, an answer streaming at about 300 tokens per second, two models side by side, and both in GPU memory"
           className={`${styles.previewVideo} ${styles.containImage}`}
         />
-        <span className={styles.visualBadge}>Choose · deploy · measure</span>
+        <span className={styles.visualBadge}>Recommend · run · measure</span>
       </div>
     );
   }
