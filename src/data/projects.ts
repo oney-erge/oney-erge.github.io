@@ -61,11 +61,13 @@ export const projects: Project[] = [
     name: "LocalDeploy",
     repo: "LocalDeploy",
     field: "Local AI",
-    outcome: "Pick a local model, test it on your machine, and connect it to your apps.",
+    outcome: "Browse local AI models, see which fit your PC, and run them in one click.",
     detail:
-      "It estimates which models fit, measures the speed, quality, and memory you actually get, then serves the winner through several local APIs.",
-    tags: ["Hardware-aware deployment", "Model benchmarking", "Local model APIs"],
+      "It shows which version of a model fits your GPU and RAM, deploys and serves it on llama.cpp, Ollama, vLLM or Strata, and connects your apps to it: coding assistants, chat, agents and more.",
+    tags: ["Hardware-aware picks", "One-click Get & run", "OpenAI, Anthropic, Ollama APIs"],
     visual: "localdeploy",
+    replay: "/media/localdeploy-tour.mp4",
+    replayLabel: "Watch the video (81 s)",
   },
   {
     slug: "agentgymnasium-ai-agent-physics-sandbox",
