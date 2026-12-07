@@ -1,0 +1,108 @@
+<article class="post" id="post-root">
+  <header class="col hero">
+    <h1>Private AI Model Deployment with LocalDeploy</h1>
+    <p class="deck">Open-source AI models can run on your own computer, privately and for free, but getting one running takes many decisions. LocalDeploy makes those decisions based on the GPU and RAM, runs the model on the right engine and gives your tools one address to reach it. On my computer, the first model was answering 2&nbsp;minutes 14&nbsp;seconds after one click.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-12-07">December 7, 2026</time><span>5 min read</span></div>
+  </header>
+
+  <section class="col prose" aria-labelledby="h-why">
+    <h2 id="h-why">Why Run AI Models Locally</h2>
+    <p>Open-source language models, such as Qwen, Gemma and Llama, can be downloaded and run on your own computer instead of being used through a cloud service. The main benefits are:</p>
+    <ul>
+      <li><b>Privacy.</b> Your prompts, files and answers stay on your computer.</li>
+      <li><b>No cost per request.</b> Once the model is downloaded, you can use it as much as you want.</li>
+      <li><b>It works offline</b>, and the model does not change unless you change it.</li>
+    </ul>
+    <p>However, getting a model to run takes several decisions that need some experience. First, there are thousands of open models, and each one is published in many quantized versions (Q4_K_M, Q8_0, etc.), i.e. compressed copies with different sizes, speeds and quality. Second, the version you pick has to fit your GPU memory and RAM, with room left for the conversation. Third, an inference engine such as llama.cpp <a class="cite" href="#ref-3">[3]</a>, Ollama or vLLM has to be installed and started with settings that suit your hardware. Finally, every tool that should use the model (a chat app, a coding assistant, your own code) needs its address and its name.</p>
+    <p>I built <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a> for my own research, where my code calls several local models through an API, and made it open source in case it is useful to someone else. It reads the GPU, RAM and disk of the computer and makes these decisions.</p>
+  </section>
+
+  <section class="col prose" aria-labelledby="h-what">
+    <h2 id="h-what">What LocalDeploy Does</h2>
+    <p>LocalDeploy sits between your tools and the inference engines. Tools talk to one address, and LocalDeploy decides which model and which engine answer.</p>
+  </section>
+
+  <div class="wide block">
+    <figure class="path" aria-labelledby="gw-cap">
+      <ol class="hops">
+        <li class="hop"><span class="hop-name">Your tools</span><span class="hop-note">chat app, coding assistant, your own code</span></li>
+        <li class="link"><span class="link-step">One address, one name</span><span class="link-speed">local/coder</span><span class="link-note">OpenAI, Anthropic and Ollama APIs</span></li>
+        <li class="hop"><span class="hop-name">LocalDeploy</span><span class="hop-note">picks the model and the file that fit, downloads, starts and measures it</span></li>
+        <li class="link"><span class="link-step">Runs it on</span><span class="link-speed">the right engine</span><span class="link-note">stops idle models to free memory</span></li>
+        <li class="hop gpu"><span class="hop-name">llama.cpp, Ollama, vLLM, Strata</span><span class="hop-note">on your GPU, RAM and SSD</span></li>
+      </ol>
+      <figcaption id="gw-cap"><b>Figure 1.</b> Where LocalDeploy sits. A tool asks for a name such as <code>local/coder</code>; LocalDeploy starts the model behind that name on the engine that suits it and passes the request on.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>In practice, you come to one place and pick what you need (a coding agent, chat, images, long documents, etc.). LocalDeploy lists the models that fit your machine, with the exact file, the memory it needs and the speed to expect, before anything is downloaded. One click downloads and starts the model. Then you can chat with it, compare two models side by side or benchmark them on your own questions, or you can skip all of that and only use its address from your tools. The last one is how I use it: my coding assistant and my research code reach their models through LocalDeploy, and I can move a name to another model without changing anything in them.</p>
+    <p>The engines are covered in <a href="/writing/inference-engines-local-ai-models/">Inference Engines for Local AI Models</a>, and a model that is much larger than the GPU in <a href="/writing/177b-moe-model-locally/">Running a 177B Mixture-of-Experts Model Locally</a>.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-first">
+    <h2 id="h-first">The First Run on My Computer</h2>
+    <p>Before the 0.9.0 release <a class="cite" href="#ref-1">[1]</a>, I wanted to see what someone new to local AI sees. On December 5, 2026, I started LocalDeploy on my desktop (RTX&nbsp;5090, 100&nbsp;Mbit/s internet connection) with an empty data folder, so no model, engine or setting was there in advance, and timed every step:</p>
+    <ol class="procedure">
+      <li><span>Step 1</span><span>Install it with <code>pip install localdeploy</code> (25&nbsp;s).</span></li>
+      <li><span>Step 2</span><span>Start it with <code>localdeploy</code>. It opens in the browser.</span></li>
+      <li><span>Step 3</span><span>Click <b>Start a quick chat</b>. Before anything is downloaded, it shows the model (Qwen3.5&nbsp;0.8B <a class="cite" href="#ref-2">[2]</a>, 740&nbsp;MB), the memory it needs and its expected speed.</span></li>
+      <li><span>Step 4</span><span>Click <b>Get &amp; run</b>. The model and the engine are downloaded, started and checked with a short question (2&nbsp;min 14&nbsp;s).</span></li>
+      <li><span>Step 5</span><span>Open <b>Chat</b> and ask a question. The first token appeared after 0.13&nbsp;s.</span></li>
+    </ol>
+  </section>
+
+  <div class="wide block">
+    <figure class="video" aria-labelledby="video-cap">
+      <video controls preload="metadata" playsinline poster="/media/localdeploy-first-model-poster.jpg">
+        <source src="/media/localdeploy-first-model.mp4" type="video/mp4">
+        <a href="/media/localdeploy-first-model.mp4">Download the 1-minute guide (MP4, 4.4 MB)</a>
+      </video>
+      <figcaption id="video-cap"><b>Video.</b> The five steps on a fresh install, with the waiting time sped up (1 minute, with subtitles).</figcaption>
+      <details class="transcript">
+        <summary>Transcript</summary>
+        <p>Your first AI model on your own computer, in five steps. Private, works offline, free and open source.</p>
+        <p>Step 1: install LocalDeploy with pip install localdeploy. Step 2: start it with localdeploy. LocalDeploy opens in your browser.</p>
+        <p>Step 3: click Start a quick chat. It shows what it will download before anything starts.</p>
+        <p>Step 4: click Get and run. It downloads the model and the program that runs it, then starts it. Ready in about two minutes.</p>
+        <p>Step 5: open Chat. What you type stays on your computer. Ask, or click an example: your computer answers. No account, no fees, and it works offline.</p>
+      </details>
+    </figure>
+  </div>
+
+  <div class="wide block">
+    <figure class="lanes" aria-labelledby="time-cap">
+      <div class="scroll fig-wide"><svg viewBox="0 0 760 172" role="img" aria-label="Timeline: pip install took 25 seconds. Get and run took 2 minutes 14 seconds, of which at least 112 seconds were the 1.4 GB download and about 22 seconds the start and the check."><text class="tl-row" x="0" y="50">pip install</text><rect class="tl-gray" x="150" y="30" width="90.0" height="32" rx="3"/><text class="tl-in2" x="195.0" y="51">25 s</text><text class="tl-row" x="0" y="112">Get &amp; run</text><rect class="tl-orange" x="150" y="92" width="403.2" height="32" rx="3"/><text class="tl-in2" x="351.6" y="113">download, 1.4&#160;GB, at least 112 s</text><rect class="tl-blue" x="555.2" y="92" width="77.2" height="32" rx="3"/><text class="tl-in2" x="593.8" y="113">start, check</text><line class="tl-done" x1="632.4" y1="84" x2="632.4" y2="132"/><text class="tl-note" x="640.4" y="113">2 min 14 s</text><line class="c-grid" x1="150" y1="148" x2="690.0" y2="148"/><text class="c-text" x="150.0" y="166" text-anchor="start">0 s</text><text class="c-text" x="258.0" y="166" text-anchor="middle">30 s</text><text class="c-text" x="366.0" y="166" text-anchor="middle">60 s</text><text class="c-text" x="474.0" y="166" text-anchor="middle">90 s</text><text class="c-text" x="582.0" y="166" text-anchor="middle">120 s</text><text class="c-text" x="690.0" y="166" text-anchor="middle">150 s</text></svg></div>
+      <svg class="fig-narrow fit" viewBox="0 0 340 188" role="img" aria-label="Timeline: pip install took 25 seconds. Get and run took 2 minutes 14 seconds, of which at least 112 seconds were the 1.4 GB download and about 22 seconds the start and the check."><text class="tl-row" x="0" y="14">pip install</text><rect class="tl-gray" x="0" y="22" width="50.0" height="28" rx="3"/><text class="tl-note" x="58.0" y="41">25 s</text><text class="tl-row" x="0" y="74">Get &amp; run</text><rect class="tl-orange" x="0" y="82" width="224.0" height="28" rx="3"/><text class="tl-in2" x="112.0" y="101">download, at least 112 s</text><rect class="tl-blue" x="226.0" y="82" width="42.0" height="28" rx="3"/><line class="tl-done" x1="268.0" y1="76" x2="268.0" y2="116"/><text class="tl-note" x="274.0" y="101">2:14</text><text class="c-text" x="226.0" y="130">start, check</text><line class="c-grid" x1="0" y1="150" x2="300.0" y2="150"/><text class="c-text" x="0.0" y="168" text-anchor="start">0 s</text><text class="c-text" x="100.0" y="168" text-anchor="middle">50 s</text><text class="c-text" x="200.0" y="168" text-anchor="middle">100 s</text><text class="c-text" x="300.0" y="168" text-anchor="end">150 s</text></svg>
+      <figcaption id="time-cap"><b>Figure 2.</b> Where the time went on the first run, from the click on each step. The download (the model, 740&nbsp;MB, and the llama.cpp engine for NVIDIA GPUs, 661&nbsp;MB) took most of it <a class="cite" href="#ref-1">[1]</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>Most of the wait is the download. At 100&nbsp;Mbit/s, the 1.4&nbsp;GB need at least 112&nbsp;s, about 84% of the 2&nbsp;minutes 14&nbsp;seconds, so a faster connection shortens it directly. The engine is downloaded only once, and on a computer without an NVIDIA GPU it is only 15 to 40&nbsp;MB. The first token after 0.13&nbsp;s matters more than it looks: the time to the first token is how long you wait before the answer starts, and in a chat that is what feels slow or fast.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-fixed">
+    <h2 id="h-fixed">What the First Run Changed</h2>
+    <p>Timing it the way a newcomer would also showed three problems, which I fixed before the release:</p>
+    <ul>
+      <li>The starter model I first picked, with 135M parameters, was too small: asked "what can you help me with?", it answered as if it were a mental-health helpline. It is now Qwen3.5&nbsp;0.8B, which gives sensible answers and still fits on most computers.</li>
+      <li>On a computer with little free memory, the download finished and then the model refused to start. Now LocalDeploy says how much memory is free and offers <b>Start anyway</b>.</li>
+      <li>The dialog opened with a file path and a log, which means little to someone new. It now shows what will be downloaded, the memory it needs and the expected speed, and the details are folded away.</li>
+    </ul>
+    <p>I timed the first run only once, on one desktop with a fast GPU. The total depends mostly on the connection, and on a computer without a GPU the first token and the answers will come slower.</p>
+  </section>
+
+  <div class="col block">
+    <p class="callout"><b>Try it.</b> Install it with <code>pip install localdeploy</code> (Python 3.11 or newer), start it with <code>localdeploy</code> and click <b>Start a quick chat</b>. On Windows without Python, download the ZIP from <a href="https://github.com/oney-erge/LocalDeploy">GitHub</a> and run <code>run.bat</code>. It is free and open source (MIT). If something does not work, please open an issue on GitHub. Hope it helps.</p>
+  </div>
+
+  <section class="col prose refs-section" aria-labelledby="h-refs">
+    <h2 id="h-refs">References</h2>
+    <ol class="refs">
+      <li id="ref-1"><span>O. Erge, <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a>; the timed first run is reported in <a href="https://github.com/oney-erge/LocalDeploy/pull/137">pull request 137</a>.</span></li>
+      <li id="ref-2"><span>Qwen team, Qwen3.5&nbsp;0.8B, as the <a href="https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF">Q4_K_M GGUF file from Unsloth</a>, Hugging Face.</span></li>
+      <li id="ref-3"><span><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, ggml-org.</span></li>
+    </ol>
+  </section>
+</article>

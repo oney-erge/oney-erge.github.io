@@ -1,0 +1,106 @@
+<article class="post" id="post-root">
+  <header class="col hero">
+    <h1>Inference Engines for Local AI Models</h1>
+    <p class="deck">llama.cpp, Ollama, vLLM and Strata all run open models on your own computer, but they are made for different jobs. What each one is for, how LocalDeploy uses them, and the speed checks I did on my computer, where one setting made Qwen3.8&nbsp;27B about 2.4 times faster with the same output.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-12-07">December 7, 2026</time><span>6 min read</span></div>
+  </header>
+
+  <div class="col prose">
+    <p>An inference engine is the program that loads a model into memory and generates its answer, one token at a time (a token is a word or a part of a word). The model decides what is said, and the engine decides how fast it is said, how much memory it takes and which computers it runs on. Therefore, the same model can be fast on one engine and slow on another. On my laptop (RTX&nbsp;3080, 8&nbsp;GB), the same Qwen3-VL&nbsp;8B model took about 2.7&nbsp;s per step of an agent task through llama.cpp and 13.4&nbsp;s through Ollama, with the same pass rate <a class="cite" href="#ref-5">[5]</a>, so the engine matters as much as the model.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-engines">
+    <h2 id="h-engines">The Engines and What They Are For</h2>
+  </section>
+
+  <div class="wide block">
+    <p class="tcap"><b>Table 1.</b> The engines LocalDeploy runs, and what each is for <a class="cite" href="#ref-4">[4]</a>.</p>
+    <div class="tablewrap">
+      <table class="responsive-table">
+        <thead><tr><th scope="col">Engine</th><th scope="col">What it is</th><th scope="col">Best for</th></tr></thead>
+        <tbody>
+          <tr class="pick"><th scope="row">llama.cpp <a class="cite" href="#ref-3">[3]</a></th><td data-label="What it is">An open-source engine for GGUF files (quantized models). It runs on NVIDIA, AMD, Intel and Apple GPUs or on the CPU, on Windows, Linux and macOS, and exposes the most settings.</td><td data-label="Best for">Most local use. It is LocalDeploy's default engine.</td></tr>
+          <tr><th scope="row">Ollama</th><td data-label="What it is">An app built on ggml, the same library as llama.cpp, with its own model library and one-line commands (<code>ollama run</code>).</td><td data-label="Best for">An easy start and its library of models.</td></tr>
+          <tr><th scope="row">vLLM</th><td data-label="What it is">A server built to answer many requests at once on a GPU, from full Hugging Face checkpoints. On Windows it runs inside WSL2.</td><td data-label="Best for">Many requests at the same time.</td></tr>
+          <tr><th scope="row">Strata <a class="cite" href="#ref-6">[6]</a></th><td data-label="What it is">An open-source engine that splits a mixture-of-experts model across the GPU, the RAM and the SSD.</td><td data-label="Best for">Models much larger than the GPU.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col prose">
+    <p>In LocalDeploy you do not have to choose the engine first. The engine follows the model you pick: a GGUF file runs on llama.cpp, an Ollama tag on Ollama, a full checkpoint on vLLM and a Strata model on Strata. LocalDeploy installs the official llama.cpp build for your GPU, sets Ollama's server settings, puts an idle vLLM model to sleep and starts Strata when its model is asked for. Every model answers on the same address, so a tool does not need to know which engine is behind it. If you already run a server such as LM Studio, it can be added as well.</p>
+    <p>LocalDeploy also runs <b>decision models</b>, small models that do not write text but answer a fixed question with a probability for every option, in one step (for example "is this message a chat or a coding task?"). A router such as <code>local/auto</code> asks one of them where each new message should go and sends it to the matching model. On the CPU, a small decision model answers in about half a second and takes no GPU memory, so it runs next to the language models <a class="cite" href="#ref-4">[4]</a>. I wrote more about them in <a href="/writing/decision-model-message-routing/">Routing Agent Messages with a Local Decision Model</a>.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-checks">
+    <h2 id="h-checks">Speed Checks on My Computer</h2>
+    <p>llama.cpp is LocalDeploy's default engine, so I checked which of its settings are worth turning on. My computer has an RTX&nbsp;5090 (32&nbsp;GB) and 64&nbsp;GB of RAM; the checks were done on December 2 and 3, 2026 with the llama.cpp builds of that week, and the idle-sleep check on December 5 <a class="cite" href="#ref-4">[4]</a>.</p>
+    <p>The first one is <b>MTP drafting</b>. Some recent models, such as Qwen3.8&nbsp;27B, come with extra multi-token-prediction (MTP) layers that guess the next few tokens <a class="cite" href="#ref-1">[1]</a>. The full model checks the guesses in one pass and keeps the ones it would have written itself <a class="cite" href="#ref-2">[2]</a>, so the output stays exactly the same and fewer passes are needed.</p>
+  </section>
+
+  <div class="wide block">
+    <figure class="hbars" aria-labelledby="mtp-cap">
+      <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">Qwen3.8 27B</span><span class="hbar-value">78–81 tokens/s</span></div><div class="hbar-track"><div class="hbar-fill" style="width:17%"></div></div></div>
+      <div class="hbar-row pick"><div class="hbar-head"><span class="hbar-name">Qwen3.8 27B with MTP drafting</span><span class="hbar-value">184–192 tokens/s</span></div><div class="hbar-track"><div class="hbar-fill" style="width:41%"></div></div></div>
+      <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">Qwen3.6 35B-A3B</span><span class="hbar-value">288 tokens/s</span></div><div class="hbar-track"><div class="hbar-fill" style="width:63%"></div></div></div>
+      <div class="hbar-row pick"><div class="hbar-head"><span class="hbar-name">Qwen3.6 35B-A3B with MTP drafting</span><span class="hbar-value">460 tokens/s</span></div><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div></div>
+      <figcaption id="mtp-cap"><b>Figure 1.</b> Generation speed on my RTX&nbsp;5090 with and without MTP drafting, for the same model files. The output is identical in both cases <a class="cite" href="#ref-4">[4]</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>With MTP drafting, 83% of the guesses were kept and Qwen3.8&nbsp;27B went from 78–81 to 184–192 tokens/s, i.e. about 2.4 times faster on the same GPU. The mixture-of-experts model Qwen3.6&nbsp;35B-A3B went from 288 to 460 tokens/s, about 1.6 times, because it was already fast. It only works for models released with MTP layers, but for those it is free speed, so LocalDeploy turns it on whenever a model has them.</p>
+    <p>The second one is the <b>time to the first token</b>, i.e. how long you wait before the answer starts. Coding assistants send the same long instructions with every request, and the engine has to read them before it can answer. llama.cpp keeps what it has read in a prompt cache, but the cache is lost when the model restarts. LocalDeploy saves it when a model stops and restores it at the next start.</p>
+  </div>
+
+  <div class="wide block">
+    <figure class="hbars" aria-labelledby="cache-cap">
+      <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">After a restart, cache lost</span><span class="hbar-value">18.7 s</span></div><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div></div>
+      <div class="hbar-row pick"><div class="hbar-head"><span class="hbar-name">After a restart, cache restored</span><span class="hbar-value">0.4 s</span></div><div class="hbar-track"><div class="hbar-fill" style="width:2.2%"></div></div></div>
+      <figcaption id="cache-cap"><b>Figure 2.</b> Time until the answer starts, for a 56,240-token coding prompt after the model restarted <a class="cite" href="#ref-4">[4]</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>With the saved cache, 56,236 of the 56,240 tokens were restored and the answer started after 0.4&nbsp;s instead of 18.7&nbsp;s. This matters in practice because LocalDeploy stops idle models to free memory, so restarts happen often, and without the cache every session would start with an 18-second wait.</p>
+    <p>Two more settings save memory rather than time, and Table 2 lists all four.</p>
+  </div>
+
+  <div class="wide block">
+    <p class="tcap"><b>Table 2.</b> Effect of each setting on my RTX&nbsp;5090 with 64&nbsp;GB of RAM <a class="cite" href="#ref-4">[4]</a>.</p>
+    <div class="tablewrap">
+      <table class="responsive-table">
+        <thead><tr><th scope="col">Setting</th><th scope="col">Measured</th><th scope="col" class="num">Without</th><th scope="col" class="num">With</th></tr></thead>
+        <tbody>
+          <tr class="pick"><th scope="row">MTP drafting</th><td data-label="Measured">Generation speed, Qwen3.8 27B</td><td data-label="Without" class="num">78–81 tokens/s</td><td data-label="With" class="num">184–192 tokens/s</td></tr>
+          <tr><th scope="row">Saved prompt cache</th><td data-label="Measured">Time to the first answer to a 56K-token prompt after a restart</td><td data-label="Without" class="num">18.7&nbsp;s</td><td data-label="With" class="num">0.4&nbsp;s</td></tr>
+          <tr><th scope="row">Direct loading</th><td data-label="Measured">RAM held and start time, Qwen3.8 27B</td><td data-label="Without" class="num">15.7&nbsp;GB, 10.7&nbsp;s</td><td data-label="With" class="num">1.5&nbsp;GB, 3.6&nbsp;s</td></tr>
+          <tr><th scope="row">Idle sleep</th><td data-label="Measured">GPU memory of an idle 0.6B model</td><td data-label="Without" class="num">2.7&nbsp;GB</td><td data-label="With" class="num">0.5&nbsp;GB, wakes in 0.5&nbsp;s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col prose">
+    <p>By default, llama.cpp maps the model file into RAM and copies it to the GPU from there. When the whole model fits on the GPU, loading it directly into GPU memory (<code>--load-mode none</code> <a class="cite" href="#ref-3">[3]</a>) held 1.5&nbsp;GB of RAM instead of 15.7&nbsp;GB and started in 3.6&nbsp;s instead of 10.7&nbsp;s, i.e. about ten times less RAM and a three times faster start. An idle model now also unloads itself: a 0.6B model dropped from 2.7&nbsp;GB to 0.5&nbsp;GB of GPU memory and answered again 0.5&nbsp;s after the next request, which means the memory is freed without a noticeable wait later.</p>
+    <p>Not every setting was worth it. A full-precision (f16) KV cache was 4.9% faster than the default 8-bit cache, but it needed 1.7&nbsp;GB more GPU memory. When several models share the GPU, that memory is worth more than 5% of speed, so LocalDeploy keeps the 8-bit cache.</p>
+    <p>These numbers were measured only on one machine, and the MTP results with two models; the gains depend on the model, the GPU and the prompt. For that reason, the <b>Tune</b> button in LocalDeploy measures these settings on your own computer and keeps a change only if it is at least 3% faster, and for a setting that can change the output, only if a six-question quality check stays within 0.05 of the previous score. The <b>Speed-ups</b> panel lists every setting with the research behind it and what it did on your machine.</p>
+  </div>
+
+  <div class="col block">
+    <p class="callout"><b>Try it.</b> Install LocalDeploy with <code>pip install localdeploy</code>, start it with <code>localdeploy</code>, run a model and open <b>Speed-ups</b> on its Run page. It is free and open source (MIT). For a model much larger than the GPU, see <a href="/writing/177b-moe-model-locally/">Running a 177B Mixture-of-Experts Model Locally</a>; for drafting when the model does not fit the GPU, <a href="/writing/speculative-decoding-streamed-inference/">How Speculative Decoding Speeds Up Inference</a>.</p>
+  </div>
+
+  <section class="col prose refs-section" aria-labelledby="h-refs">
+    <h2 id="h-refs">References</h2>
+    <ol class="refs">
+      <li id="ref-1"><span>DeepSeek-AI. 2024. “<a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3 Technical Report</a>,” arXiv:2412.19437 (multi-token prediction).</span></li>
+      <li id="ref-2"><span>Y. Leviathan, M. Kalman, and Y. Matias. 2023. “<a href="https://arxiv.org/abs/2211.17192">Fast Inference from Transformers via Speculative Decoding</a>,” ICML 2023.</span></li>
+      <li id="ref-3"><span><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and its <a href="https://github.com/ggml-org/llama.cpp/tree/master/tools/server">server options</a>, ggml-org.</span></li>
+      <li id="ref-4"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/HUB.md"><code>docs/HUB.md</code></a> (engines, defaults and speed-ups, with their measurements), <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/API_OPTIONS.md"><code>docs/API_OPTIONS.md</code></a> (decision models) and <a href="https://github.com/oney-erge/LocalDeploy/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a> (idle sleep).</span></li>
+      <li id="ref-5"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/MODELS.md"><code>docs/MODELS.md</code></a>, "Models for an agent" (laptop RTX&nbsp;3080, 2026; a rough speed guide, see its correction note).</span></li>
+      <li id="ref-6"><span><a href="https://github.com/Niko1221/Strata">Strata</a>: very large mixture-of-experts models on one consumer GPU.</span></li>
+    </ol>
+  </section>
+</article>

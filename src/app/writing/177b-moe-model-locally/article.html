@@ -1,0 +1,91 @@
+<article class="post" id="post-root">
+  <header class="col hero">
+    <h1>Running a 177B Mixture-of-Experts Model Locally</h1>
+    <p class="deck">Why I run Qwen3.8-Flash-Next, a model with 177 billion parameters, as my coding assistant on my own computer, how a mixture-of-experts model that needs 84&nbsp;GB fits a 32&nbsp;GB GPU, and how fast it is: 165 to 207 tokens/s.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-12-07">December 7, 2026</time><span>5 min read</span></div>
+  </header>
+
+  <div class="col prose">
+    <p>I use a local model as my coding assistant. The smaller models I tried did not reach the performance I was looking for, and the larger open models do not fit in the memory of a GPU. Qwen3.8-Flash-Next has 176.9B parameters, and even compressed to about 3 bits per weight (the IQ3_S quantization) its file is 83.6&nbsp;GB, while my RTX&nbsp;5090 has 32&nbsp;GB.</p>
+    <p>What makes it possible is that the model is a <b>mixture of experts</b> (MoE). Instead of one large block, each layer has many smaller blocks called experts, and a router picks a few of them for every token. Only about 6B of the 176.9B parameters are used for any given token.</p>
+  </div>
+
+  <div class="wide block">
+    <figure class="hbars" aria-labelledby="active-cap">
+      <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">All parameters</span><span class="hbar-value">176.9B</span></div><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div></div>
+      <div class="hbar-row pick"><div class="hbar-head"><span class="hbar-name">Used for any one token</span><span class="hbar-value">about 6B</span></div><div class="hbar-track"><div class="hbar-fill" style="width:3.4%"></div></div></div>
+      <figcaption id="active-cap"><b>Figure 1.</b> Qwen3.8-Flash-Next is a mixture of experts: for each token, about 3% of its parameters do the work.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>So the whole model does not have to be on the GPU, only the parts that every token uses and the experts that are used most often. The rest can wait in RAM and be copied to the GPU when the router asks for it. Strata <a class="cite" href="#ref-1">[1]</a>, an open-source engine built for this case, does that split. <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a> runs Strata as one of its engines, so this model is started, stopped and called the same way as my other models.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-split">
+    <h2 id="h-split">How It Fits</h2>
+  </section>
+
+  <div class="wide block">
+    <figure class="place" aria-labelledby="place-cap">
+      <div class="place-row"><span class="place-name">GPU, 32&nbsp;GB</span><div class="place-bar"><span class="seg kv" style="flex: 11">layers + KV cache</span><span class="seg rest" style="flex: 21">expert cache, ~21&nbsp;GB</span></div></div>
+      <div class="place-row"><span class="place-name">RAM, 64&nbsp;GB</span><div class="place-bar"><span class="seg head" style="flex: 50">all experts, 50&nbsp;GB</span><span class="seg sys" style="flex: 10.75">other</span><span class="seg free" style="flex: 3.25">free</span></div></div>
+      <dl class="stats four">
+        <div><dt>Model file</dt><dd>84&nbsp;GB</dd></div>
+        <div><dt>Experts cached on GPU</dt><dd>45%</dd></div>
+        <div><dt>RAM left free</dt><dd>2.5–4&nbsp;GB</dd></div>
+        <div><dt>On the SSD</dt><dd>embeddings</dd></div>
+      </dl>
+      <figcaption id="place-cap"><b>Figure 2.</b> Where the 84&nbsp;GB model lives on my computer. The GPU holds the layers used by every token, the KV cache for a 128K-token context and a cache of the most-used experts; the RAM holds all the experts; a large embedding table is read from the SSD as needed <a class="cite" href="#ref-2">[2]</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>The GPU keeps what every token needs (the shared layers and the KV cache, i.e. the model's memory of the conversation so far) and about 21&nbsp;GB of the most-used experts, which is 45% of the expert slots. All 50&nbsp;GB of experts sit in RAM, and an expert that is not in the GPU cache is copied over when it is needed. The price is RAM: with 64&nbsp;GB installed, only 2.5 to 4&nbsp;GB was left for everything else.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-results">
+    <h2 id="h-results">How Fast It Is</h2>
+    <p>My computer: an RTX&nbsp;5090 (32&nbsp;GB) and 64&nbsp;GB of RAM, Strata 0.2.24 (engine 0.1.72) through LocalDeploy, a 128K-token context and an 8-bit KV cache, on December 2, 2026. The files were already downloaded when I measured the start time.</p>
+  </section>
+
+  <div class="wide block">
+    <p class="tcap"><b>Table 1.</b> Qwen3.8-Flash-Next (IQ3_S) served by Strata through LocalDeploy on my RTX&nbsp;5090 with 64&nbsp;GB of RAM <a class="cite" href="#ref-2">[2]</a>.</p>
+    <div class="tablewrap">
+      <table class="responsive-table">
+        <thead><tr><th scope="col">Test</th><th scope="col" class="num">Result</th></tr></thead>
+        <tbody>
+          <tr class="pick"><th scope="row">Generation speed on coding and writing prompts</th><td data-label="Result" class="num">165–207 tokens/s</td></tr>
+          <tr><th scope="row">Generation speed with 1K to 120K tokens of context</th><td data-label="Result" class="num">198–261 tokens/s</td></tr>
+          <tr><th scope="row">Reading a coding agent's first 20K-token prompt</th><td data-label="Result" class="num">about 1,200 tokens/s (17&nbsp;s)</td></tr>
+          <tr><th scope="row">Reading the same prompt on later turns</th><td data-label="Result" class="num">about 0.1&nbsp;s</td></tr>
+          <tr><th scope="row">Finding a fact hidden in a long text</th><td data-label="Result" class="num">5 of 5, up to 122K tokens</td></tr>
+          <tr><th scope="row">A coding agent fixing a small test repository</th><td data-label="Result" class="num">26&nbsp;s</td></tr>
+          <tr><th scope="row">Start time, with the files on disk</th><td data-label="Result" class="num">44–76&nbsp;s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col prose">
+    <p>The model generated 165 to 207 tokens/s on coding and writing prompts (165 to 175 with reasoning on), which is fast enough for interactive coding, and a coding agent using it fixed a small test repository in 26&nbsp;s. Strata also drafts tokens with a small model, and about 60% of the drafted tokens were accepted. The first prompt of a coding session, about 20K tokens of the agent's instructions, took 17&nbsp;s to read. After that the prompt is cached and later turns started in about 0.1&nbsp;s, so the 17&nbsp;s is paid once per session, not on every message. It also found a fact hidden in a long text in all 5 tries, up to 122K tokens, which means it can find a fact anywhere in a context of up to 122K tokens.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-cost">
+    <h2 id="h-cost">What It Costs</h2>
+    <p>The main cost is RAM. With 2.5 to 4&nbsp;GB left, the computer is mostly the model's while it runs, so this is a setup for a machine that can be dedicated to it. The 84&nbsp;GB download and a start of 44 to 76&nbsp;s also make it a model for long sessions rather than for a quick question. LocalDeploy lists 12&nbsp;GB of GPU memory and 60&nbsp;GB of RAM as the minimum, but I measured it only on the RTX&nbsp;5090; a smaller GPU caches fewer experts, and how much slower that makes it I have not measured.</p>
+    <p>I use this model as the default model of my coding assistant. For quick questions a small model starts much faster; see <a href="/writing/private-ai-model-deployment-localdeploy/">Private AI Model Deployment with LocalDeploy</a>.</p>
+  </section>
+
+  <div class="col block">
+    <p class="callout"><b>Try it.</b> Install Strata <a class="cite" href="#ref-1">[1]</a>, then LocalDeploy with <code>pip install localdeploy</code>, and follow LocalDeploy's Strata guide <a class="cite" href="#ref-2">[2]</a>. Both are open source (MIT).</p>
+  </div>
+
+  <section class="col prose refs-section" aria-labelledby="h-refs">
+    <h2 id="h-refs">References</h2>
+    <ol class="refs">
+      <li id="ref-1"><span><a href="https://github.com/Niko1221/Strata">Strata</a>: very large mixture-of-experts models on one consumer GPU.</span></li>
+      <li id="ref-2"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/STRATA.md"><code>docs/STRATA.md</code></a>: setup, settings and the measurements in Table 1.</span></li>
+    </ol>
+  </section>
+</article>
