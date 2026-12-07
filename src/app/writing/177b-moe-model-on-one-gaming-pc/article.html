@@ -1,0 +1,78 @@
+<article class="post" id="post-root">
+  <header class="col hero">
+    <h1>Running a 177B Mixture-of-Experts Model on a Single Gaming PC</h1>
+    <p class="deck">In this post, Qwen3.8-Flash-Next, a mixture-of-experts model with 177 billion parameters, is run on one RTX&nbsp;5090 with 64&nbsp;GB of RAM using Strata through LocalDeploy. It generated 165 to 207 tokens per second with a 128K-token context, although it leaves little RAM for anything else.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-12-06">December 6, 2026</time><span>4 min read</span></div>
+  </header>
+
+  <div class="col prose">
+    <p>The largest open models do not fit in the memory of a gaming GPU. Qwen3.8-Flash-Next has 176.9B parameters, and even when it is quantized to about 3 bits per weight (IQ3_S), the model file is 83.6&nbsp;GB, whereas an RTX&nbsp;5090 has 32&nbsp;GB of memory.</p>
+    <p>However, the model is a mixture of experts: only about 6B of its parameters are used for any given token, and the rest are experts that are used only when the model's router selects them. Therefore, the whole model does not need to be on the GPU at once, only the parts that are in use. Strata <a class="cite" href="#ref-1">[1]</a>, an open-source engine built for this case, splits the model across the GPU, the RAM and the SSD. <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a> runs Strata as an engine next to llama.cpp and Ollama, so the model was tested the same way as the others.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-split">
+    <h2 id="h-split">Memory Layout</h2>
+    <p>The 84&nbsp;GB model is divided between the three types of memory as follows:</p>
+  </section>
+
+  <div class="col block">
+    <dl class="routing-example">
+      <dt>GPU, 32&nbsp;GB</dt><dd>The layers used by every token, the KV cache for the 128K-token context, and a cache of the most-used experts (about 21&nbsp;GB, i.e. 45% of the expert slots).</dd>
+      <dt>RAM, 64&nbsp;GB</dt><dd>All 50&nbsp;GB of experts, copied to the GPU when they are needed. About 2.5 to 4&nbsp;GB remains for other programs.</dd>
+      <dt>SSD</dt><dd>A large embedding table, memory-mapped and read from the disk as needed.</dd>
+    </dl>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-setup">
+    <h2 id="h-setup">Test Setup</h2>
+    <p>The test was carried out on December 2, 2026 with Strata 0.2.24 (engine 0.1.72), a 128K-token context, an 8-bit KV cache, an RTX&nbsp;5090 (32&nbsp;GB) and 64&nbsp;GB of RAM. The model files were already downloaded before the start time was measured.</p>
+  </section>
+
+  <section class="col prose" aria-labelledby="h-results">
+    <h2 id="h-results">Results and Discussions</h2>
+  </section>
+
+  <div class="wide block">
+    <p class="tcap"><b>Table 1.</b> Qwen3.8-Flash-Next (IQ3_S) served by Strata through LocalDeploy on an RTX&nbsp;5090 with 64&nbsp;GB of RAM. Data: <a class="cite" href="#ref-2">[2]</a>.</p>
+    <div class="tablewrap">
+      <table class="responsive-table">
+        <thead><tr><th scope="col">Test</th><th scope="col" class="num">Result</th></tr></thead>
+        <tbody>
+          <tr class="pick"><th scope="row">Generation speed on coding and writing prompts</th><td data-label="Result" class="num">165–207 tokens/s</td></tr>
+          <tr><th scope="row">Generation speed with 1K to 120K tokens of context</th><td data-label="Result" class="num">198–261 tokens/s</td></tr>
+          <tr><th scope="row">Reading a coding agent's first 20K-token prompt</th><td data-label="Result" class="num">about 1,200 tokens/s (17&nbsp;s)</td></tr>
+          <tr><th scope="row">Reading the same prompt on later turns</th><td data-label="Result" class="num">about 0.1&nbsp;s</td></tr>
+          <tr><th scope="row">Finding a fact hidden in a long text</th><td data-label="Result" class="num">5 of 5, up to 122K tokens</td></tr>
+          <tr><th scope="row">A coding agent fixing a small test repository</th><td data-label="Result" class="num">26&nbsp;s</td></tr>
+          <tr><th scope="row">Start time, with the files on disk</th><td data-label="Result" class="num">44–76&nbsp;s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col prose">
+    <p>The results show that the model generated 165 to 207 tokens per second on coding and writing prompts, at the lower end of that range (165 to 175) when reasoning was on, and 198 to 261 tokens per second in the speed test with 1K to 120K tokens of context. Strata also drafts tokens ahead with a small draft model, and about 60% of the drafted tokens were accepted. Reading a coding agent's first 20K-token prompt took about 17&nbsp;s, whereas the following turns reused the cached prompt and took about 0.1&nbsp;s. A coding agent using the model fixed a small test repository in 26&nbsp;s.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-limits">
+    <h2 id="h-limits">Limitations</h2>
+    <p>It should be noted that the model requires a large amount of RAM. With 64&nbsp;GB installed, only 2.5 to 4&nbsp;GB remained for other programs while it was running, which makes it practical only on a machine that can be dedicated to it. Additionally, the 84&nbsp;GB download and a start time of 44 to 76&nbsp;s make it a model to keep running for long sessions rather than one to start for a single question. LocalDeploy lists its requirements as 12&nbsp;GB of GPU memory and 60&nbsp;GB of RAM; however, it was measured only on the RTX&nbsp;5090, and its speed on smaller GPUs, which can cache fewer experts, was not measured.</p>
+  </section>
+
+  <section class="col prose" aria-labelledby="h-conc">
+    <h2 id="h-conc">Conclusions</h2>
+    <p>A 177B mixture-of-experts model can run on a single gaming PC at 165 to 207 tokens per second when its experts are kept in RAM and only the most-used ones are cached on the GPU. Strata does this split, and LocalDeploy makes it one more model on the same page: it checks the memory before the 84&nbsp;GB download, starts and stops the model, shows its speed and memory use live, and gives other applications one OpenAI- and Anthropic-compatible address for this model and the others. I use it as the default model of my coding assistant. For quick questions, a small model starts much faster; see <a href="/writing/timed-first-run-private-ai-model/">A Timed First Run of a Private AI Model with LocalDeploy</a>.</p>
+  </section>
+
+  <div class="col block">
+    <p class="callout"><b>Try it.</b> Install Strata <a class="cite" href="#ref-1">[1]</a>, then LocalDeploy with <code>pip install localdeploy</code>, and follow LocalDeploy's Strata guide <a class="cite" href="#ref-2">[2]</a>. Both are open source (MIT).</p>
+  </div>
+
+  <section class="col prose refs-section" aria-labelledby="h-refs">
+    <h2 id="h-refs">References</h2>
+    <ol class="refs">
+      <li id="ref-1"><span><a href="https://github.com/Niko1221/Strata">Strata</a>: very large mixture-of-experts models on one consumer GPU.</span></li>
+      <li id="ref-2"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/STRATA.md"><code>docs/STRATA.md</code></a>: setup, settings and the measurements in Table 1.</span></li>
+    </ol>
+  </section>
+</article>

@@ -70,7 +70,7 @@ export default function WritingPage() {
       <main className={styles.page}>
         <header className={styles.hero}>
           <h1>Writing</h1>
-          <p className={styles.heroIntro}>Notes on running AI models on your own computer, often with limited GPU memory.</p>
+          <p className={styles.heroIntro}>Notes on running AI models on personal computers, often with limited GPU memory.</p>
         </header>
 
         <div id="all-writing">

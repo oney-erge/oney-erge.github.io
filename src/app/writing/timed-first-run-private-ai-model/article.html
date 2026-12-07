@@ -1,0 +1,72 @@
+<article class="post" id="post-root">
+  <header class="col hero">
+    <h1>A Timed First Run of a Private AI Model with LocalDeploy</h1>
+    <p class="deck">In this post, the first run of LocalDeploy on a computer with nothing installed for local AI is timed step by step. A private model was answering 2&nbsp;minutes 14&nbsp;seconds after the download started, and most of that time was spent downloading 1.4&nbsp;GB.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-12-06">December 6, 2026</time><span>4 min read</span></div>
+  </header>
+
+  <div class="col prose">
+    <p>Running a language model on a personal computer has practical benefits: the prompts and answers stay on the machine, there is no cost per request, and it keeps working without an internet connection. However, setting one up is still not straightforward for most people. First, a model has to be selected from thousands of open models, and then the right file of it has to be chosen, since each model is published in many quantized versions (e.g. Q4_K_M, Q8_0) with different memory requirements. Second, an inference engine such as llama.cpp <a class="cite" href="#ref-3">[3]</a> has to be installed and started with settings that suit the hardware, which requires a certain level of experience.</p>
+    <p>I built <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a> to make these decisions for the user, based on the GPU, the RAM and what the model will be used for. To see how it performs for someone new to local AI, the first run was timed from an empty data folder, the way a newcomer would do it.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-setup">
+    <h2 id="h-setup">Test Setup</h2>
+    <p>The test was carried out on December 5, 2026 on a desktop with an RTX&nbsp;5090 and a 100&nbsp;Mbit/s internet connection, using the version that was later released as LocalDeploy 0.9.0 <a class="cite" href="#ref-1">[1]</a>. The data folder was empty, so nothing had been downloaded or configured before the test. The procedure has five steps:</p>
+    <ol class="procedure">
+      <li><span>Step 1</span><span>Install it with <code>pip install localdeploy</code> (25&nbsp;s).</span></li>
+      <li><span>Step 2</span><span>Start it with <code>localdeploy</code>. It opens in the browser.</span></li>
+      <li><span>Step 3</span><span>Click <b>Start a quick chat</b>. Before anything is downloaded, it shows the model (Qwen3.5&nbsp;0.8B <a class="cite" href="#ref-2">[2]</a>, 740&nbsp;MB), the memory it needs and its expected speed.</span></li>
+      <li><span>Step 4</span><span>Click <b>Get &amp; run</b>. The model and the inference engine are downloaded, started and checked with a short question (2&nbsp;min 14&nbsp;s).</span></li>
+      <li><span>Step 5</span><span>Open <b>Chat</b> and ask a question. The first token appeared after 0.13&nbsp;s.</span></li>
+    </ol>
+  </section>
+
+  <div class="wide block">
+    <figure class="video" aria-labelledby="video-cap">
+      <video controls preload="metadata" playsinline poster="/media/localdeploy-first-model-poster.jpg">
+        <source src="/media/localdeploy-first-model.mp4" type="video/mp4">
+        <a href="/media/localdeploy-first-model.mp4">Download the 1-minute guide (MP4, 4.4 MB)</a>
+      </video>
+      <figcaption id="video-cap"><b>Video.</b> The five steps recorded on a fresh install, with the waiting time sped up (1 minute, with subtitles).</figcaption>
+      <details class="transcript">
+        <summary>Transcript</summary>
+        <p>Your first AI model on your own computer, in five steps. Private, works offline, free and open source.</p>
+        <p>Step 1: install LocalDeploy with pip install localdeploy. Step 2: start it with localdeploy. LocalDeploy opens in your browser.</p>
+        <p>Step 3: click Start a quick chat. It shows what it will download before anything starts.</p>
+        <p>Step 4: click Get and run. It downloads the model and the program that runs it, then starts it. Ready in about two minutes.</p>
+        <p>Step 5: open Chat. What you type stays on your computer. Ask, or click an example: your computer answers. No account, no fees, and it works offline.</p>
+      </details>
+    </figure>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-results">
+    <h2 id="h-results">Results and Discussions</h2>
+    <p>The results show that a private model was answering 2&nbsp;minutes 14&nbsp;seconds after <b>Get &amp; run</b> was clicked, and the whole procedure took five steps. Most of this time was spent on the download. The model and its vision projector are 740&nbsp;MB, and on the first run LocalDeploy also downloads the CUDA build of llama.cpp (661&nbsp;MB). At 100&nbsp;Mbit/s, these 1.4&nbsp;GB alone take at least 112&nbsp;s, which is about 84% of the total. Therefore, a faster connection would shorten most of the wait, and a second model does not need the engine download at all. Without an NVIDIA GPU, the engine download is only 15 to 40&nbsp;MB.</p>
+    <dl class="stats four">
+      <div><dt>Steps</dt><dd>5</dd></div>
+      <div><dt>Ready in</dt><dd>2&nbsp;min 14&nbsp;s</dd></div>
+      <div><dt>First token</dt><dd>0.13&nbsp;s</dd></div>
+      <div><dt>Downloaded</dt><dd>1.4&nbsp;GB</dd></div>
+    </dl>
+    <p>Timing the first run as a newcomer also revealed three problems, which were fixed before LocalDeploy 0.9.0 was released. First, the starter model I had originally chosen, a 135M-parameter model, was too small: asked "what can you help me with?", it answered as if it were a mental-health helpline. It was replaced with Qwen3.5&nbsp;0.8B, which gives sensible answers and is still small enough for most computers. Second, on a computer with little free memory, the download finished and then the model refused to start, which is a dead end for a new user. LocalDeploy now reports how much memory is free and offers a <b>Start anyway</b> option. Third, the dialog opened with a file path and a log, which means little to someone new to local AI. It now shows what will be downloaded, the memory required and the expected speed, and the details are folded away.</p>
+  </section>
+
+  <section class="col prose" aria-labelledby="h-conc">
+    <h2 id="h-conc">Conclusions</h2>
+    <p>With LocalDeploy, a private language model can be running on a personal computer in five steps and about two minutes, and the download accounts for most of that time. The same application can then be used to find larger models that fit the GPU and RAM, with their speed predicted before the download, and to connect other applications to them through OpenAI-, Anthropic- and Ollama-compatible APIs (coding assistants, chat applications, agents, etc.). LocalDeploy is free and open source (MIT) and needs Python 3.11 or newer. Hope it helps.</p>
+  </section>
+
+  <div class="col block">
+    <p class="callout"><b>Try it.</b> Install it with <code>pip install localdeploy</code>, start it with <code>localdeploy</code> and click <b>Start a quick chat</b>. On Windows without Python, download the ZIP from <a href="https://github.com/oney-erge/LocalDeploy">GitHub</a> and run <code>run.bat</code>.</p>
+  </div>
+
+  <section class="col prose refs-section" aria-labelledby="h-refs">
+    <h2 id="h-refs">References</h2>
+    <ol class="refs">
+      <li id="ref-1"><span>O. Erge, <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a>; the timed first run is reported in <a href="https://github.com/oney-erge/LocalDeploy/pull/137">pull request 137</a>.</span></li>
+      <li id="ref-2"><span>Qwen team, Qwen3.5&nbsp;0.8B, as the <a href="https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF">Q4_K_M GGUF file from Unsloth</a>, Hugging Face.</span></li>
+      <li id="ref-3"><span><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, ggml-org.</span></li>
+    </ol>
+  </section>
+</article>
