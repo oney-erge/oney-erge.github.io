@@ -1,0 +1,71 @@
+<article class="post" id="post-root">
+  <header class="col hero">
+    <h1>A 177B Model on One Gaming PC</h1>
+    <p class="deck">The largest open models do not fit on any gaming graphics card. Qwen3.8-Flash-Next has 177 billion parameters, and even squeezed to about 3 bits each it is an 84&nbsp;GB file. My RTX&nbsp;5090 has 32&nbsp;GB. It still writes 165 to 207 tokens a second.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-12-06">December 6, 2026</time><span>3 min read</span></div>
+  </header>
+
+  <div class="col prose">
+    <p>The trick is in how the model is built. Qwen3.8-Flash-Next is a mixture of experts: of its 176.9B parameters, only about 6B work on any one token. The rest are experts waiting their turn. So the whole model does not have to sit on the GPU, only the part that is busy.</p>
+    <p>Strata <a class="cite" href="#ref-1">[1]</a>, an open-source engine built for exactly this case, splits the model across the PC. <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a> runs Strata as one more engine, next to llama.cpp and Ollama, so I could test it the same way as every other model.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-split">
+    <h2 id="h-split">Where 84&nbsp;GB goes</h2>
+  </section>
+
+  <div class="col block">
+    <dl class="routing-example">
+      <dt>GPU, 32&nbsp;GB</dt><dd>The layers every token uses, the memory of the conversation (128K tokens), and a cache of the experts used most: about 21&nbsp;GB of them, 45% of all expert slots.</dd>
+      <dt>RAM, 64&nbsp;GB</dt><dd>All 50&nbsp;GB of experts, ready to be copied to the GPU when needed. About 2.5 to 4&nbsp;GB is left for everything else.</dd>
+      <dt>SSD</dt><dd>A large embedding table, read from disk as needed.</dd>
+    </dl>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-results">
+    <h2 id="h-results">What it does on one PC</h2>
+  </section>
+
+  <div class="wide block">
+    <p class="tcap"><b>Table 1.</b> Qwen3.8-Flash-Next at about 3 bits per weight (IQ3_S), served by Strata through LocalDeploy on an RTX&nbsp;5090 with 64&nbsp;GB of RAM. Data: <a class="cite" href="#ref-2">[2]</a>.</p>
+    <div class="tablewrap">
+      <table class="responsive-table">
+        <thead><tr><th scope="col">Test</th><th scope="col" class="num">Result</th></tr></thead>
+        <tbody>
+          <tr class="pick"><th scope="row">Writing speed on coding and writing prompts</th><td data-label="Result" class="num">165–207 tokens/s</td></tr>
+          <tr><th scope="row">Writing speed with 1K to 120K tokens of context</th><td data-label="Result" class="num">198–261 tokens/s</td></tr>
+          <tr><th scope="row">Reading a coding agent's 20K-token prompt the first time</th><td data-label="Result" class="num">about 1,200 tokens/s (17&nbsp;s)</td></tr>
+          <tr><th scope="row">Reading it again on the agent's later turns</th><td data-label="Result" class="num">about 0.1&nbsp;s</td></tr>
+          <tr><th scope="row">Finding a fact hidden in a long text</th><td data-label="Result" class="num">5 of 5, up to 122K tokens</td></tr>
+          <tr><th scope="row">A coding agent fixing a small test repository</th><td data-label="Result" class="num">26&nbsp;s</td></tr>
+          <tr><th scope="row">Start, with the files already downloaded</th><td data-label="Result" class="num">44–76&nbsp;s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Writing speed was 165–175 tokens/s with reasoning on and 178–207 with it off. Strata also drafts ahead with a small helper model; about 60% of its guesses were kept.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-catch">
+    <h2 id="h-catch">The catch</h2>
+    <p>It needs a lot of RAM. With 64&nbsp;GB, only 2.5 to 4&nbsp;GB was left for everything else, so the PC is mostly the model's while it runs. The 84&nbsp;GB download and a start of about a minute make it a model you keep running, not one you switch to in passing. LocalDeploy lists it as needing 12&nbsp;GB of GPU memory and 60&nbsp;GB of RAM, but I have only measured it on the RTX&nbsp;5090.</p>
+  </section>
+
+  <section class="col prose" aria-labelledby="h-ld">
+    <h2 id="h-ld">Why run it through LocalDeploy</h2>
+    <p>Strata does the hard part. LocalDeploy makes it one more model on the same page: it checks your memory before the 84&nbsp;GB download, starts and stops it, shows its speed and memory live, and gives your apps one address, compatible with the OpenAI and Anthropic APIs, for this model and every other one. My coding assistant uses it as its default model.</p>
+    <p>A model this size makes sense for long coding and writing sessions. For quick questions, a small model is faster to start; see <a href="/writing/your-own-ai-model-in-two-minutes/">Your Own AI Model in Two Minutes</a>.</p>
+  </section>
+
+  <div class="col block">
+    <p class="callout"><b>Try it.</b> Install Strata <a class="cite" href="#ref-1">[1]</a>, then run <code>pip install localdeploy</code> and <code>localdeploy</code>. LocalDeploy's Strata guide <a class="cite" href="#ref-2">[2]</a> has the setup. Both are open source.</p>
+    <p class="note">Measured on December 2, 2026: Strata 0.2.24 (engine 0.1.72), 128K context, 8-bit KV cache, an RTX&nbsp;5090 (32&nbsp;GB) and 64&nbsp;GB of RAM.</p>
+  </div>
+
+  <section class="col prose refs-section" aria-labelledby="h-refs">
+    <h2 id="h-refs">References</h2>
+    <ol class="refs">
+      <li id="ref-1"><span><a href="https://github.com/Niko1221/Strata">Strata</a>: very large mixture-of-experts models on one consumer GPU.</span></li>
+      <li id="ref-2"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/STRATA.md"><code>docs/STRATA.md</code></a>: setup, settings and the measurements in Table 1.</span></li>
+    </ol>
+  </section>
+</article>

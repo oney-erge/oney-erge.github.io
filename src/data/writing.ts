@@ -51,9 +51,21 @@ export type WritingPost = {
 };
 
 export const WRITING_DESCRIPTION =
-  "Technical articles by Oney Erge on running large language models with limited GPU memory: memory budgets, context length, streamed inference, weight placement, and speculative decoding.";
+  "Articles by Oney Erge on running AI models on your own computer: a first model in two minutes, free speed-ups, very large models on one PC, GPU memory budgets, streamed inference, weight placement, and speculative decoding.";
 
 export const writingSeries: WritingSeries[] = [
+  {
+    id: "local-ai",
+    title: "Your Own AI on Your Own Computer",
+    collectionLabel: "Local AI",
+    itemLabel: "Article",
+    description:
+      "Three short, measured articles: a private AI running in two minutes, the same GPU twice as fast, and a 177B model on one gaming PC.",
+    trailer: {
+      src: "/media/localdeploy-first-model.mp4",
+      title: "Video guide · 1 min",
+    },
+  },
   {
     id: "small-gpus",
     title: "Large Language Models on Limited GPUs",
@@ -249,6 +261,84 @@ const allPosts: WritingPost[] = [
       metric: "0.5 s",
       caption: "d3-lite · 8 CPU threads",
       note: "The 8B LLM takes about 15 s",
+    },
+  },
+  {
+    slug: "your-own-ai-model-in-two-minutes",
+    href: "/writing/your-own-ai-model-in-two-minutes/",
+    title: "Your Own AI Model in Two Minutes",
+    searchTitle: "How to Run an AI Model on Your Own Computer in Two Minutes",
+    hook: "A fresh PC, five steps, and a private AI answering in 2 minutes 14 seconds. Most of the wait is the download.",
+    description:
+      "Five steps from a fresh PC to a private AI model running on it, timed with LocalDeploy: ready in 2 minutes 14 seconds, first word in 0.13 seconds.",
+    seriesId: "local-ai",
+    part: 1,
+    status: "published",
+    datePublished: "2026-12-06T18:00:00-06:00",
+    dateModified: "2026-12-06T18:00:00-06:00",
+    dateLabel: "December 6, 2026",
+    readingTime: "3 min read",
+    tags: ["Local AI", "LocalDeploy", "llama.cpp"],
+    cover: {
+      label: "First run, timed",
+      metric: "2 min 14 s",
+      caption: "Fresh PC to a private AI",
+      note: "5 steps · first word in 0.13 s",
+    },
+    video: {
+      name: "Your first AI model on your own computer, in 5 steps",
+      description:
+        "A one-minute guide: install LocalDeploy, start it, and get a private AI model answering on your own computer in about two minutes.",
+      src: "/media/localdeploy-first-model.mp4",
+      poster: "/media/localdeploy-first-model-poster.jpg",
+      duration: "PT59S",
+      uploadDate: "2026-12-06T18:00:00-06:00",
+    },
+  },
+  {
+    slug: "twice-as-fast-on-the-same-gpu",
+    href: "/writing/twice-as-fast-on-the-same-gpu/",
+    title: "Twice as Fast on the Same GPU",
+    searchTitle: "llama.cpp Speed-Ups, Measured: MTP Drafting, Prompt Cache and Direct Loading",
+    hook: "Qwen3.8 27B went from 80 to 190 tokens a second on my RTX 5090. No new hardware: three llama.cpp settings that are off by default.",
+    description:
+      "Three llama.cpp settings measured on an RTX 5090: MTP drafting (80 to 190 tokens a second), a saved prompt cache (18.7 s to 0.4 s) and direct loading (15.7 GB to 1.5 GB of RAM). LocalDeploy turns them on for you.",
+    seriesId: "local-ai",
+    part: 2,
+    status: "published",
+    datePublished: "2026-12-06T18:00:00-06:00",
+    dateModified: "2026-12-06T18:00:00-06:00",
+    dateLabel: "December 6, 2026",
+    readingTime: "3 min read",
+    tags: ["llama.cpp", "Speculative decoding", "LocalDeploy"],
+    cover: {
+      label: "Same GPU, same model",
+      metric: "2.4×",
+      caption: "80 → 190 tokens/s",
+      note: "Qwen3.8 27B · same answers",
+    },
+  },
+  {
+    slug: "177b-model-on-one-gaming-pc",
+    href: "/writing/177b-model-on-one-gaming-pc/",
+    title: "A 177B Model on One Gaming PC",
+    searchTitle: "Running a 177B Mixture-of-Experts Model on One RTX 5090, Measured",
+    hook: "Qwen3.8-Flash-Next is 84 GB even at about 3 bits per weight. My GPU has 32 GB. It still writes 165 to 207 tokens a second.",
+    description:
+      "Qwen3.8-Flash-Next (176.9B parameters, 6B active) on one RTX 5090 with 64 GB of RAM, served by Strata through LocalDeploy: 165 to 207 tokens a second with 128K context.",
+    seriesId: "local-ai",
+    part: 3,
+    status: "published",
+    datePublished: "2026-12-06T18:00:00-06:00",
+    dateModified: "2026-12-06T18:00:00-06:00",
+    dateLabel: "December 6, 2026",
+    readingTime: "3 min read",
+    tags: ["Mixture of experts", "Strata", "LocalDeploy"],
+    cover: {
+      label: "Qwen3.8-Flash-Next",
+      metric: "165–207",
+      caption: "Tokens/s on one RTX 5090",
+      note: "177B model · 84 GB file · 32 GB GPU",
     },
   },
 ];

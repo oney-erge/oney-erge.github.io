@@ -60,3 +60,6 @@ next-env.d.ts
 !/src/app/writing/speculative-decoding-streamed-inference/
 !/src/app/writing/speculative-decoding-variants/
 !/src/app/writing/decision-model-message-routing/
+!/src/app/writing/your-own-ai-model-in-two-minutes/
+!/src/app/writing/twice-as-fast-on-the-same-gpu/
+!/src/app/writing/177b-model-on-one-gaming-pc/

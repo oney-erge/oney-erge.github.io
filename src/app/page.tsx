@@ -389,7 +389,7 @@ export default function Home() {
         <section className={`${styles.section} ${styles.writing}`} id="writing" aria-labelledby="writing-heading">
           <header className={styles.sectionHeader}>
             <h2 id="writing-heading">Writing</h2>
-            <p>Notes on LLM inference, memory use, performance, and local decision models.</p>
+            <p>Notes on running AI on your own computer: first runs, speed, memory use, and local decision models.</p>
           </header>
           <div className={styles.writingColumns}>
             {writingSeries.map((series) => (
