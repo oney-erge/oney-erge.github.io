@@ -46,11 +46,11 @@
 
   <section class="col prose" aria-labelledby="h-results">
     <h2 id="h-results">How Fast It Is</h2>
-    <p>My computer: an RTX&nbsp;5090 (32&nbsp;GB) and 64&nbsp;GB of RAM, Strata 0.2.24 (engine 0.1.72) through LocalDeploy, a 128K-token context and an 8-bit KV cache, on December 2, 2026. The files were already downloaded when I measured the start time.</p>
+    <p>This runs on my desktop (RTX&nbsp;5090, 64&nbsp;GB of RAM; the full specifications are in <a href="/writing/private-ai-model-deployment-localdeploy/">the first post</a>), with Strata through LocalDeploy, a 128K-token context and an 8-bit KV cache.</p>
   </section>
 
   <div class="wide block">
-    <p class="tcap"><b>Table 1.</b> Qwen3.8-Flash-Next (IQ3_S) served by Strata through LocalDeploy on my RTX&nbsp;5090 with 64&nbsp;GB of RAM <a class="cite" href="#ref-2">[2]</a>.</p>
+    <p class="tcap"><b>Table 1.</b> Qwen3.8-Flash-Next (IQ3_S) served by Strata through LocalDeploy on my desktop <a class="cite" href="#ref-2">[2]</a>.</p>
     <div class="tablewrap">
       <table class="responsive-table">
         <thead><tr><th scope="col">Test</th><th scope="col" class="num">Result</th></tr></thead>
@@ -68,12 +68,12 @@
   </div>
 
   <div class="col prose">
-    <p>The model generated 165 to 207 tokens/s on coding and writing prompts (165 to 175 with reasoning on), which is fast enough for interactive coding, and a coding agent using it fixed a small test repository in 26&nbsp;s. Strata also drafts tokens with a small model, and about 60% of the drafted tokens were accepted. The first prompt of a coding session, about 20K tokens of the agent's instructions, took 17&nbsp;s to read. After that the prompt is cached and later turns started in about 0.1&nbsp;s, so the 17&nbsp;s is paid once per session, not on every message. It also found a fact hidden in a long text in all 5 tries, up to 122K tokens, which means it can find a fact anywhere in a context of up to 122K tokens.</p>
+    <p>It is fast enough for interactive coding: 165 to 207 tokens/s on coding and writing prompts, and a coding agent using it fixed a small test repository in 26&nbsp;s. The only wait you notice is the first prompt of a session, the agent's long instructions, which takes about 17&nbsp;s to read; after that the prompt is cached and every turn starts almost at once. It also found a fact hidden in a long text in all 5 tries, up to 122K tokens, so the whole context can be used.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-cost">
     <h2 id="h-cost">What It Costs</h2>
-    <p>The main cost is RAM. With 2.5 to 4&nbsp;GB left, the computer is mostly the model's while it runs, so this is a setup for a machine that can be dedicated to it. The 84&nbsp;GB download and a start of 44 to 76&nbsp;s also make it a model for long sessions rather than for a quick question. LocalDeploy lists 12&nbsp;GB of GPU memory and 60&nbsp;GB of RAM as the minimum, but I measured it only on the RTX&nbsp;5090; a smaller GPU caches fewer experts, and how much slower that makes it I have not measured.</p>
+    <p>The main cost is RAM. With 2.5 to 4&nbsp;GB left, the computer is mostly the model's while it runs, so this is a setup for a machine that can be dedicated to it. The 84&nbsp;GB download and about a minute to start also make it a model for long sessions rather than for a quick question. LocalDeploy lists 12&nbsp;GB of GPU memory and 60&nbsp;GB of RAM as the minimum, but I measured it only on the RTX&nbsp;5090; a smaller GPU caches fewer experts, and how much slower that makes it I have not measured.</p>
     <p>I use this model as the default model of my coding assistant. For quick questions a small model starts much faster; see <a href="/writing/private-ai-model-deployment-localdeploy/">Private AI Model Deployment with LocalDeploy</a>.</p>
   </section>
 

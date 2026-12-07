@@ -1,8 +1,8 @@
 <article class="post" id="post-root">
   <header class="col hero">
     <h1>Inference Engines for Local AI Models</h1>
-    <p class="deck">llama.cpp, Ollama, vLLM and Strata all run open models on your own computer, but they are made for different jobs. What each one is for, how LocalDeploy uses them, and the speed checks I did on my computer, where one setting made Qwen3.8&nbsp;27B about 2.4 times faster with the same output.</p>
-    <div class="byline"><span>Oney Erge</span><time datetime="2026-12-07">December 7, 2026</time><span>6 min read</span></div>
+    <p class="deck">llama.cpp, Ollama, vLLM and Strata all run open models on your own computer, but they are made for different jobs. What each one is for, how LocalDeploy uses them, what a decision model is and how it compares with a language model, and the speed checks I did on my computers.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-12-07">December 7, 2026</time><span>7 min read</span></div>
   </header>
 
   <div class="col prose">
@@ -19,8 +19,8 @@
       <table class="responsive-table">
         <thead><tr><th scope="col">Engine</th><th scope="col">What it is</th><th scope="col">Best for</th></tr></thead>
         <tbody>
-          <tr class="pick"><th scope="row">llama.cpp <a class="cite" href="#ref-3">[3]</a></th><td data-label="What it is">An open-source engine for GGUF files (quantized models). It runs on NVIDIA, AMD, Intel and Apple GPUs or on the CPU, on Windows, Linux and macOS, and exposes the most settings.</td><td data-label="Best for">Most local use. It is LocalDeploy's default engine.</td></tr>
-          <tr><th scope="row">Ollama</th><td data-label="What it is">An app built on ggml, the same library as llama.cpp, with its own model library and one-line commands (<code>ollama run</code>).</td><td data-label="Best for">An easy start and its library of models.</td></tr>
+          <tr class="pick"><th scope="row">llama.cpp <a class="cite" href="#ref-3">[3]</a></th><td data-label="What it is">An open-source engine for GGUF files (quantized models). It runs on NVIDIA, AMD, Intel and Apple GPUs or on the CPU, on Windows, Linux and macOS, and exposes the most settings.</td><td data-label="Best for">Most local use. LocalDeploy downloads it and uses it by default.</td></tr>
+          <tr><th scope="row">Ollama</th><td data-label="What it is">An app built on ggml, the same library as llama.cpp, with its own model library and one-line commands (<code>ollama run</code>).</td><td data-label="Best for">An easy start and its library of models. LocalDeploy uses it when it is installed.</td></tr>
           <tr><th scope="row">vLLM</th><td data-label="What it is">A server built to answer many requests at once on a GPU, from full Hugging Face checkpoints. On Windows it runs inside WSL2.</td><td data-label="Best for">Many requests at the same time.</td></tr>
           <tr><th scope="row">Strata <a class="cite" href="#ref-6">[6]</a></th><td data-label="What it is">An open-source engine that splits a mixture-of-experts model across the GPU, the RAM and the SSD.</td><td data-label="Best for">Models much larger than the GPU.</td></tr>
         </tbody>
@@ -30,12 +30,48 @@
 
   <div class="col prose">
     <p>In LocalDeploy you do not have to choose the engine first. The engine follows the model you pick: a GGUF file runs on llama.cpp, an Ollama tag on Ollama, a full checkpoint on vLLM and a Strata model on Strata. LocalDeploy installs the official llama.cpp build for your GPU, sets Ollama's server settings, puts an idle vLLM model to sleep and starts Strata when its model is asked for. Every model answers on the same address, so a tool does not need to know which engine is behind it. If you already run a server such as LM Studio, it can be added as well.</p>
-    <p>LocalDeploy also runs <b>decision models</b>, small models that do not write text but answer a fixed question with a probability for every option, in one step (for example "is this message a chat or a coding task?"). A router such as <code>local/auto</code> asks one of them where each new message should go and sends it to the matching model. On the CPU, a small decision model answers in about half a second and takes no GPU memory, so it runs next to the language models <a class="cite" href="#ref-4">[4]</a>. I wrote more about them in <a href="/writing/decision-model-message-routing/">Routing Agent Messages with a Local Decision Model</a>.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-decision">
+    <h2 id="h-decision">Decision Models</h2>
+    <p>LocalDeploy also runs decision models, which are a different kind of model. A language model answers by writing text, one token at a time. A decision model does not write: you give it a message and a question with fixed options, and in one step it returns a probability for every option <a class="cite" href="#ref-7">[7]</a>.</p>
+  </section>
+
+  <div class="wide block">
+    <figure class="lanes" aria-labelledby="dec-cap">
+      <div class="scroll fig-wide"><svg viewBox="0 0 780 232" role="img" aria-label="The same message to a language model and to a decision model. The language model wrote an answer instead of a route; the decision model returned a probability for each of the 15 routes, 0.97 for conversation."><text class="tl-row" x="0" y="16">Language model (Qwen3.5 9B)</text><rect class="tl-gray" x="0" y="26" width="180" height="60" rx="4"/><text class="tl-in2" x="90.0" y="52.0">explain HTTP caching</text><text class="tl-in2" x="90.0" y="68.0">in two sentences</text><line class="tl-edge" x1="182" y1="56" x2="215" y2="56"/><polygon class="tl-note" points="214,51 222,56 214,61"/><rect class="tl-orange" x="224" y="26" width="200" height="60" rx="4"/><text class="tl-in2" x="324.0" y="52.0">writes an answer,</text><text class="tl-in2" x="324.0" y="68.0">one token at a time</text><line class="tl-edge" x1="426" y1="56" x2="459" y2="56"/><polygon class="tl-note" points="458,51 466,56 458,61"/><rect class="tl-gray" x="468" y="26" width="312" height="60" rx="4"/><text class="tl-in2" x="624.0" y="52.0">“HTTP caching is a technique</text><text class="tl-in2" x="624.0" y="68.0">used to store …” (no route)</text><text class="tl-row" x="0" y="130">Decision model (d3-lite, on the CPU)</text><rect class="tl-gray" x="0" y="140" width="180" height="60" rx="4"/><text class="tl-in2" x="90.0" y="166.0">explain HTTP caching</text><text class="tl-in2" x="90.0" y="182.0">in two sentences</text><line class="tl-edge" x1="182" y1="170" x2="215" y2="170"/><polygon class="tl-note" points="214,165 222,170 214,175"/><rect class="tl-blue" x="224" y="140" width="200" height="60" rx="4"/><text class="tl-in2" x="324.0" y="166.0">one step: a probability</text><text class="tl-in2" x="324.0" y="182.0">for each of 15 routes</text><line class="tl-edge" x1="426" y1="170" x2="459" y2="170"/><polygon class="tl-note" points="458,165 466,170 458,175"/><text class="c-text" x="474" y="153">conversation</text><rect class="tl-gray" x="574" y="144" width="150" height="11" rx="2"/><rect class="tl-blue" x="574" y="144" width="145.7" height="11" rx="2"/><text class="tl-note" x="730" y="154">0.97</text><text class="c-text" x="474" y="173">browser.open</text><rect class="tl-gray" x="574" y="164" width="150" height="11" rx="2"/><rect class="tl-blue" x="574" y="164" width="1.5" height="11" rx="2"/><text class="tl-note" x="730" y="174">0.01</text><text class="c-text" x="474" y="193">coding.agent</text><rect class="tl-gray" x="574" y="184" width="150" height="11" rx="2"/><rect class="tl-blue" x="574" y="184" width="1.5" height="11" rx="2"/><text class="tl-note" x="730" y="194">0.00</text></svg></div>
+      <svg class="fig-narrow fit" viewBox="0 0 340 470" role="img" aria-label="The same message to a language model and to a decision model. The language model wrote an answer instead of a route; the decision model returned a probability for each of the 15 routes, 0.97 for conversation."><text class="tl-row" x="0" y="14">Language model (Qwen3.5 9B)</text><rect class="tl-gray" x="0" y="22" width="340" height="44" rx="4"/><text class="tl-in2" x="170.0" y="40.0">explain HTTP caching</text><text class="tl-in2" x="170.0" y="56.0">in two sentences</text><line class="tl-edge" x1="170" y1="68" x2="170" y2="81"/><polygon class="tl-note" points="165,80 170,88 175,80"/><rect class="tl-orange" x="0" y="90" width="340" height="44" rx="4"/><text class="tl-in2" x="170.0" y="116.0">writes an answer, one token at a time</text><line class="tl-edge" x1="170" y1="136" x2="170" y2="149"/><polygon class="tl-note" points="165,148 170,156 175,148"/><rect class="tl-gray" x="0" y="158" width="340" height="44" rx="4"/><text class="tl-in2" x="170.0" y="176.0">“HTTP caching is a technique</text><text class="tl-in2" x="170.0" y="192.0">used to store …” (no route)</text><text class="tl-row" x="0" y="238">Decision model (d3-lite, on the CPU)</text><rect class="tl-gray" x="0" y="246" width="340" height="44" rx="4"/><text class="tl-in2" x="170.0" y="264.0">explain HTTP caching</text><text class="tl-in2" x="170.0" y="280.0">in two sentences</text><line class="tl-edge" x1="170" y1="292" x2="170" y2="305"/><polygon class="tl-note" points="165,304 170,312 175,304"/><rect class="tl-blue" x="0" y="314" width="340" height="44" rx="4"/><text class="tl-in2" x="170.0" y="340.0">one step: a probability for each of 15 routes</text><line class="tl-edge" x1="170" y1="360" x2="170" y2="373"/><polygon class="tl-note" points="165,372 170,380 175,372"/><text class="c-text" x="0" y="397">conversation</text><rect class="tl-gray" x="100" y="388" width="190" height="11" rx="2"/><rect class="tl-blue" x="100" y="388" width="184.5" height="11" rx="2"/><text class="tl-note" x="296" y="398">0.97</text><text class="c-text" x="0" y="421">browser.open</text><rect class="tl-gray" x="100" y="412" width="190" height="11" rx="2"/><rect class="tl-blue" x="100" y="412" width="1.7" height="11" rx="2"/><text class="tl-note" x="296" y="422">0.01</text><text class="c-text" x="0" y="445">coding.agent</text><rect class="tl-gray" x="100" y="436" width="190" height="11" rx="2"/><rect class="tl-blue" x="100" y="436" width="1.5" height="11" rx="2"/><text class="tl-note" x="296" y="446">0.00</text></svg>
+      <figcaption id="dec-cap"><b>Figure 1.</b> The same message, with the same 15 routes, to a language model and to a decision model on my desktop. The language model answered the question instead of choosing a route; the decision model gave every route a probability and chose conversation (0.97).</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>This is useful wherever a program has to choose: which model should answer a message, whether a request needs reasoning, or whether a message tries to override the assistant's instructions. A router such as <code>local/auto</code> uses one to send each new message to the right local model, and when the decision model is not sure, the message goes to a language model instead.</p>
+    <p>To compare the two, both were given the same routing question on my desktop and my laptop: 98 hand-labeled messages to a computer-agent bot, each with one of 15 routes (chat, files, browser, reminders, etc.) <a class="cite" href="#ref-8">[8]</a>. The decision model was d3-lite (0.85B parameters) on the CPU. <b>Get &amp; run</b> downloaded it, made a smaller Q4_K_M copy and started it in about half a minute.</p>
+  </div>
+
+  <div class="wide block">
+    <p class="tcap"><b>Table 2.</b> The same 98 routing messages, one at a time; the time is the median per message <a class="cite" href="#ref-8">[8]</a>.</p>
+    <div class="tablewrap">
+      <table class="responsive-table">
+        <thead><tr><th scope="col">Model</th><th scope="col">Computer</th><th scope="col">Runs on</th><th scope="col" class="num">Right</th><th scope="col" class="num">Time</th><th scope="col" class="num">GPU memory</th></tr></thead>
+        <tbody>
+          <tr class="pick"><th scope="row">d3-lite decision model</th><td data-label="Computer">Desktop</td><td data-label="Runs on">CPU</td><td data-label="Right" class="num">93%</td><td data-label="Time" class="num">0.28&nbsp;s</td><td data-label="GPU memory" class="num">none (1.1&nbsp;GB of RAM)</td></tr>
+          <tr><th scope="row">Qwen3.5 9B language model</th><td data-label="Computer">Desktop</td><td data-label="Runs on">GPU</td><td data-label="Right" class="num">85%</td><td data-label="Time" class="num">0.10&nbsp;s</td><td data-label="GPU memory" class="num">7.3&nbsp;GB</td></tr>
+          <tr class="pick"><th scope="row">d3-lite decision model</th><td data-label="Computer">Laptop</td><td data-label="Runs on">CPU</td><td data-label="Right" class="num">93%</td><td data-label="Time" class="num">0.53&nbsp;s</td><td data-label="GPU memory" class="num">none (1.0&nbsp;GB of RAM)</td></tr>
+          <tr><th scope="row">Qwen3-VL 8B language model</th><td data-label="Computer">Laptop</td><td data-label="Runs on">GPU and CPU</td><td data-label="Right" class="num">92%</td><td data-label="Time" class="num">15.3&nbsp;s</td><td data-label="GPU memory" class="num">8.1&nbsp;GB, GPU and RAM</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col prose">
+    <p>The decision model on the CPU chose the right route as often as or more often than the language models, without using any GPU memory. On the desktop, the 9B language model was faster, since a short answer on an RTX&nbsp;5090 takes only a tenth of a second, but it was right less often and it needed 7.3&nbsp;GB of GPU memory; once it even answered the question itself instead of choosing a route. On the laptop, where the language model does not fit in the 8&nbsp;GB GPU, it took 15.3&nbsp;s per message, while the decision model still answered in about half a second, i.e. about 30 times faster. The decision model's probabilities are also useful: 5 of its 7 mistakes had a probability below 0.9, so with a 0.9 threshold those messages would have gone to a language model. In practice the GPU is busy with the language model you work with, and Strata even runs alone on it, so a decision model that runs on the CPU next to them is the practical choice.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-checks">
-    <h2 id="h-checks">Speed Checks on My Computer</h2>
-    <p>llama.cpp is LocalDeploy's default engine, so I checked which of its settings are worth turning on. My computer has an RTX&nbsp;5090 (32&nbsp;GB) and 64&nbsp;GB of RAM; the checks were done on December 2 and 3, 2026 with the llama.cpp builds of that week, and the idle-sleep check on December 5 <a class="cite" href="#ref-4">[4]</a>.</p>
+    <h2 id="h-checks">Speed Checks on My Desktop</h2>
+    <p>llama.cpp is LocalDeploy's default engine, so I checked which of its settings are worth turning on, on my desktop (the specifications are in <a href="/writing/private-ai-model-deployment-localdeploy/">the first post</a>).</p>
     <p>The first one is <b>MTP drafting</b>. Some recent models, such as Qwen3.8&nbsp;27B, come with extra multi-token-prediction (MTP) layers that guess the next few tokens <a class="cite" href="#ref-1">[1]</a>. The full model checks the guesses in one pass and keeps the ones it would have written itself <a class="cite" href="#ref-2">[2]</a>, so the output stays exactly the same and fewer passes are needed.</p>
   </section>
 
@@ -45,30 +81,30 @@
       <div class="hbar-row pick"><div class="hbar-head"><span class="hbar-name">Qwen3.8 27B with MTP drafting</span><span class="hbar-value">184–192 tokens/s</span></div><div class="hbar-track"><div class="hbar-fill" style="width:41%"></div></div></div>
       <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">Qwen3.6 35B-A3B</span><span class="hbar-value">288 tokens/s</span></div><div class="hbar-track"><div class="hbar-fill" style="width:63%"></div></div></div>
       <div class="hbar-row pick"><div class="hbar-head"><span class="hbar-name">Qwen3.6 35B-A3B with MTP drafting</span><span class="hbar-value">460 tokens/s</span></div><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div></div>
-      <figcaption id="mtp-cap"><b>Figure 1.</b> Generation speed on my RTX&nbsp;5090 with and without MTP drafting, for the same model files. The output is identical in both cases <a class="cite" href="#ref-4">[4]</a>.</figcaption>
+      <figcaption id="mtp-cap"><b>Figure 2.</b> Generation speed on my RTX&nbsp;5090 with and without MTP drafting, for the same model files. The output is identical in both cases <a class="cite" href="#ref-4">[4]</a>.</figcaption>
     </figure>
   </div>
 
   <div class="col prose">
-    <p>With MTP drafting, 83% of the guesses were kept and Qwen3.8&nbsp;27B went from 78–81 to 184–192 tokens/s, i.e. about 2.4 times faster on the same GPU. The mixture-of-experts model Qwen3.6&nbsp;35B-A3B went from 288 to 460 tokens/s, about 1.6 times, because it was already fast. It only works for models released with MTP layers, but for those it is free speed, so LocalDeploy turns it on whenever a model has them.</p>
-    <p>The second one is the <b>time to the first token</b>, i.e. how long you wait before the answer starts. Coding assistants send the same long instructions with every request, and the engine has to read them before it can answer. llama.cpp keeps what it has read in a prompt cache, but the cache is lost when the model restarts. LocalDeploy saves it when a model stops and restores it at the next start.</p>
+    <p>With MTP drafting, the same model on the same GPU generated about 2.4 times faster, with exactly the same answer. For a model that is already fast, the gain was smaller, about 1.6 times. It works only for models released with MTP layers, so LocalDeploy turns it on whenever a model has them.</p>
+    <p>The second one is the <b>time to the first token</b>, i.e. how long you wait before the answer starts. Coding assistants send the same long instructions with every request, and the engine has to read them before it can answer. llama.cpp keeps what it has read in a prompt cache, but the cache is lost when the model restarts, so LocalDeploy saves it when a model stops and restores it at the next start.</p>
   </div>
 
   <div class="wide block">
     <figure class="hbars" aria-labelledby="cache-cap">
       <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">After a restart, cache lost</span><span class="hbar-value">18.7 s</span></div><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div></div>
       <div class="hbar-row pick"><div class="hbar-head"><span class="hbar-name">After a restart, cache restored</span><span class="hbar-value">0.4 s</span></div><div class="hbar-track"><div class="hbar-fill" style="width:2.2%"></div></div></div>
-      <figcaption id="cache-cap"><b>Figure 2.</b> Time until the answer starts, for a 56,240-token coding prompt after the model restarted <a class="cite" href="#ref-4">[4]</a>.</figcaption>
+      <figcaption id="cache-cap"><b>Figure 3.</b> Time until the answer starts, for a long coding prompt (about 56K tokens) after the model restarted <a class="cite" href="#ref-4">[4]</a>.</figcaption>
     </figure>
   </div>
 
   <div class="col prose">
-    <p>With the saved cache, 56,236 of the 56,240 tokens were restored and the answer started after 0.4&nbsp;s instead of 18.7&nbsp;s. This matters in practice because LocalDeploy stops idle models to free memory, so restarts happen often, and without the cache every session would start with an 18-second wait.</p>
-    <p>Two more settings save memory rather than time, and Table 2 lists all four.</p>
+    <p>With the saved cache, the answer starts almost at once instead of after about 19 seconds. This matters because LocalDeploy stops idle models to free memory, so restarts are frequent, and without the saved cache every coding session would start with that wait.</p>
+    <p>Two more settings save memory rather than time, and Table 3 lists all four.</p>
   </div>
 
   <div class="wide block">
-    <p class="tcap"><b>Table 2.</b> Effect of each setting on my RTX&nbsp;5090 with 64&nbsp;GB of RAM <a class="cite" href="#ref-4">[4]</a>.</p>
+    <p class="tcap"><b>Table 3.</b> Effect of each setting on my desktop <a class="cite" href="#ref-4">[4]</a>.</p>
     <div class="tablewrap">
       <table class="responsive-table">
         <thead><tr><th scope="col">Setting</th><th scope="col">Measured</th><th scope="col" class="num">Without</th><th scope="col" class="num">With</th></tr></thead>
@@ -83,13 +119,13 @@
   </div>
 
   <div class="col prose">
-    <p>By default, llama.cpp maps the model file into RAM and copies it to the GPU from there. When the whole model fits on the GPU, loading it directly into GPU memory (<code>--load-mode none</code> <a class="cite" href="#ref-3">[3]</a>) held 1.5&nbsp;GB of RAM instead of 15.7&nbsp;GB and started in 3.6&nbsp;s instead of 10.7&nbsp;s, i.e. about ten times less RAM and a three times faster start. An idle model now also unloads itself: a 0.6B model dropped from 2.7&nbsp;GB to 0.5&nbsp;GB of GPU memory and answered again 0.5&nbsp;s after the next request, which means the memory is freed without a noticeable wait later.</p>
-    <p>Not every setting was worth it. A full-precision (f16) KV cache was 4.9% faster than the default 8-bit cache, but it needed 1.7&nbsp;GB more GPU memory. When several models share the GPU, that memory is worth more than 5% of speed, so LocalDeploy keeps the 8-bit cache.</p>
-    <p>These numbers were measured only on one machine, and the MTP results with two models; the gains depend on the model, the GPU and the prompt. For that reason, the <b>Tune</b> button in LocalDeploy measures these settings on your own computer and keeps a change only if it is at least 3% faster, and for a setting that can change the output, only if a six-question quality check stays within 0.05 of the previous score. The <b>Speed-ups</b> panel lists every setting with the research behind it and what it did on your machine.</p>
+    <p>By default, llama.cpp maps the model file into RAM and copies it to the GPU from there. When the whole model fits on the GPU, loading it straight into GPU memory (<code>--load-mode none</code> <a class="cite" href="#ref-3">[3]</a>) needs about ten times less RAM and starts the model three times faster. An idle model also unloads itself now, which frees most of its GPU memory, and it answers again about half a second after the next request.</p>
+    <p>Not every setting was worth it. A full-precision (f16) KV cache was about 5% faster than the default 8-bit cache, but it needed 1.7&nbsp;GB more GPU memory, which is worth more when several models share the GPU, so LocalDeploy keeps the 8-bit cache.</p>
+    <p>These gains were measured only on my computers, and they depend on the model, the GPU and the prompt. For that reason, the <b>Tune</b> button in LocalDeploy measures these settings on your own computer and keeps a change only if it is at least 3% faster, and for a setting that can change the output, only if a short quality check shows no real loss. The <b>Speed-ups</b> panel lists every setting with the research behind it and what it did on your machine.</p>
   </div>
 
   <div class="col block">
-    <p class="callout"><b>Try it.</b> Install LocalDeploy with <code>pip install localdeploy</code>, start it with <code>localdeploy</code>, run a model and open <b>Speed-ups</b> on its Run page. It is free and open source (MIT). For a model much larger than the GPU, see <a href="/writing/177b-moe-model-locally/">Running a 177B Mixture-of-Experts Model Locally</a>; for drafting when the model does not fit the GPU, <a href="/writing/speculative-decoding-streamed-inference/">How Speculative Decoding Speeds Up Inference</a>.</p>
+    <p class="callout"><b>Try it.</b> Install LocalDeploy with <code>pip install localdeploy</code>, start it with <code>localdeploy</code>, run a model and open <b>Speed-ups</b> on its Run page; for a decision model, choose the <b>Decision</b> use case on Discover. It is free and open source (MIT). For a model much larger than the GPU, see <a href="/writing/177b-moe-model-locally/">Running a 177B Mixture-of-Experts Model Locally</a>.</p>
   </div>
 
   <section class="col prose refs-section" aria-labelledby="h-refs">
@@ -98,9 +134,11 @@
       <li id="ref-1"><span>DeepSeek-AI. 2024. “<a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3 Technical Report</a>,” arXiv:2412.19437 (multi-token prediction).</span></li>
       <li id="ref-2"><span>Y. Leviathan, M. Kalman, and Y. Matias. 2023. “<a href="https://arxiv.org/abs/2211.17192">Fast Inference from Transformers via Speculative Decoding</a>,” ICML 2023.</span></li>
       <li id="ref-3"><span><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and its <a href="https://github.com/ggml-org/llama.cpp/tree/master/tools/server">server options</a>, ggml-org.</span></li>
-      <li id="ref-4"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/HUB.md"><code>docs/HUB.md</code></a> (engines, defaults and speed-ups, with their measurements), <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/API_OPTIONS.md"><code>docs/API_OPTIONS.md</code></a> (decision models) and <a href="https://github.com/oney-erge/LocalDeploy/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a> (idle sleep).</span></li>
-      <li id="ref-5"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/MODELS.md"><code>docs/MODELS.md</code></a>, "Models for an agent" (laptop RTX&nbsp;3080, 2026; a rough speed guide, see its correction note).</span></li>
+      <li id="ref-4"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/HUB.md"><code>docs/HUB.md</code></a> (engines, defaults and speed-ups, with their measurements) and <a href="https://github.com/oney-erge/LocalDeploy/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a> (idle sleep).</span></li>
+      <li id="ref-5"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/MODELS.md"><code>docs/MODELS.md</code></a>, "Models for an agent" (laptop; a rough speed guide, see its correction note).</span></li>
       <li id="ref-6"><span><a href="https://github.com/Niko1221/Strata">Strata</a>: very large mixture-of-experts models on one consumer GPU.</span></li>
+      <li id="ref-7"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/API_OPTIONS.md#decision-models"><code>docs/API_OPTIONS.md</code></a> (decision models) and <a href="/writing/decision-model-message-routing/">Routing Agent Messages with a Local Decision Model</a>; d3-lite: <a href="https://huggingface.co/ggml-org/vllm-d3-lite-GGUF">ggml-org/vllm-d3-lite-GGUF</a> (Apache-2.0).</span></li>
+      <li id="ref-8"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/tree/main/benchmarks/decision-routing"><code>benchmarks/decision-routing</code></a>: the 98 messages, the method and the laptop results. The desktop rows were run the same way on December 7, 2026; there the language model was asked through LocalDeploy with the 15 routes in its instructions, thinking off.</span></li>
     </ol>
   </section>
 </article>
