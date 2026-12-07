@@ -57,7 +57,7 @@
 
   <section class="col prose" aria-labelledby="h-limits">
     <h2 id="h-limits">Limitations</h2>
-    <p>It should be noted that these results were obtained on a single machine, and the MTP results with two models; the improvement depends on the model, the GPU and the prompt. MTP drafting is available only for models released with MTP layers. Additionally, another setting was tested and not adopted: a full-precision (f16) KV cache increased the speed by 4.9% in comparison to the default 8-bit cache, but required 1.7&nbsp;GB of additional GPU memory. When several models share a GPU, this memory is more valuable than a 5% improvement in speed; therefore, the setting is not used by LocalDeploy in that case.</p>
+    <p>It should be noted that these results were obtained on a single machine, and the MTP results with two models; the improvement depends on the model, the GPU and the prompt. MTP drafting is available only for the models released with MTP layers. Additionally, another setting was tested and not adopted: a full precision (f16) KV cache increased the speed by 4.9% in comparison to the default 8-bit cache, but required 1.7&nbsp;GB of additional GPU memory. When several models share a GPU, this memory is more valuable than a 5% improvement in speed; therefore, the setting is not used by LocalDeploy in that case.</p>
   </section>
 
   <section class="col prose" aria-labelledby="h-conc">
