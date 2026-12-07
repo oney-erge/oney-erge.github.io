@@ -1,12 +1,12 @@
 <article class="post" id="post-root">
   <header class="col hero">
     <h1>Running a 177B Mixture-of-Experts Model on a Single Gaming PC</h1>
-    <p class="deck">In this post, Qwen3.8-Flash-Next, a mixture-of-experts model with 177 billion parameters, is run on one RTX&nbsp;5090 with 64&nbsp;GB of RAM using Strata through LocalDeploy. It generated 165 to 207 tokens per second with a 128K-token context, although it leaves little RAM for anything else.</p>
+    <p class="deck">In this post, the performance of Qwen3.8-Flash-Next, a mixture-of-experts model with 177 billion parameters, is investigated on a single RTX&nbsp;5090 GPU with 64&nbsp;GB of RAM, using Strata through LocalDeploy. The model generated 165 to 207 tokens/s with a 128K-token context, which is sufficient for interactive coding and writing, although only a small amount of RAM remained available for other programs.</p>
     <div class="byline"><span>Oney Erge</span><time datetime="2026-12-06">December 6, 2026</time><span>4 min read</span></div>
   </header>
 
   <div class="col prose">
-    <p>The largest open models do not fit in the memory of a gaming GPU. Qwen3.8-Flash-Next has 176.9B parameters, and even when it is quantized to about 3 bits per weight (IQ3_S), the model file is 83.6&nbsp;GB, whereas an RTX&nbsp;5090 has 32&nbsp;GB of memory.</p>
+    <p>The largest open models do not fit in the memory of a gaming GPU. Qwen3.8-Flash-Next consists of 176.9B parameters, and even after quantization to approximately 3 bits per weight (IQ3_S), the size of the model file is 83.6&nbsp;GB, whereas the memory of an RTX&nbsp;5090 is limited to 32&nbsp;GB.</p>
     <p>However, the model is a mixture of experts: only about 6B of its parameters are used for any given token, and the rest are experts that are used only when the model's router selects them. Therefore, the whole model does not need to be on the GPU at once, only the parts that are in use. Strata <a class="cite" href="#ref-1">[1]</a>, an open-source engine built for this case, splits the model across the GPU, the RAM and the SSD. <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a> runs Strata as an engine next to llama.cpp and Ollama, so the model was tested the same way as the others.</p>
   </div>
 
@@ -51,17 +51,17 @@
   </div>
 
   <div class="col prose">
-    <p>The results show that the model generated 165 to 207 tokens per second on coding and writing prompts, at the lower end of that range (165 to 175) when reasoning was on, and 198 to 261 tokens per second in the speed test with 1K to 120K tokens of context. Strata also drafts tokens ahead with a small draft model, and about 60% of the drafted tokens were accepted. Reading a coding agent's first 20K-token prompt took about 17&nbsp;s, whereas the following turns reused the cached prompt and took about 0.1&nbsp;s. A coding agent using the model fixed a small test repository in 26&nbsp;s.</p>
+    <p>The results show that the model generated 165 to 207 tokens/s on coding and writing prompts, at the lower end of that range (165 to 175 tokens/s) when reasoning was enabled, and 198 to 261 tokens/s in the speed test with 1K to 120K tokens of context. Strata also uses a small draft model for speculative decoding, and approximately 60% of the drafted tokens were accepted. The processing of the first 20K-token prompt of a coding agent required approximately 17&nbsp;s, whereas the following turns reused the cached prompt and required approximately 0.1&nbsp;s. In addition, a coding agent using the model fixed a small test repository in 26&nbsp;s, which suggests that the model is practical for agent workflows.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-limits">
     <h2 id="h-limits">Limitations</h2>
-    <p>It should be noted that the model requires a large amount of RAM. With 64&nbsp;GB installed, only 2.5 to 4&nbsp;GB remained for other programs while it was running, which makes it practical only on a machine that can be dedicated to it. Additionally, the 84&nbsp;GB download and a start time of 44 to 76&nbsp;s make it a model to keep running for long sessions rather than one to start for a single question. LocalDeploy lists its requirements as 12&nbsp;GB of GPU memory and 60&nbsp;GB of RAM; however, it was measured only on the RTX&nbsp;5090, and its speed on smaller GPUs, which can cache fewer experts, was not measured.</p>
+    <p>It should be noted that the model requires a large amount of RAM. With 64&nbsp;GB installed, only 2.5 to 4&nbsp;GB remained available for other programs during operation, which makes the model practical only on a machine dedicated to this purpose. Additionally, the 84&nbsp;GB download and a start time of 44 to 76&nbsp;s make the model suitable for long sessions rather than for a single question. The requirements listed by LocalDeploy are 12&nbsp;GB of GPU memory and 60&nbsp;GB of RAM; however, the performance was measured only on the RTX&nbsp;5090, and the speed on smaller GPUs, which can cache fewer experts, was not investigated.</p>
   </section>
 
   <section class="col prose" aria-labelledby="h-conc">
     <h2 id="h-conc">Conclusions</h2>
-    <p>A 177B mixture-of-experts model can run on a single gaming PC at 165 to 207 tokens per second when its experts are kept in RAM and only the most-used ones are cached on the GPU. Strata does this split, and LocalDeploy makes it one more model on the same page: it checks the memory before the 84&nbsp;GB download, starts and stops the model, shows its speed and memory use live, and gives other applications one OpenAI- and Anthropic-compatible address for this model and the others. I use it as the default model of my coding assistant. For quick questions, a small model starts much faster; see <a href="/writing/timed-first-run-private-ai-model/">A Timed First Run of a Private AI Model with LocalDeploy</a>.</p>
+    <p>A 177B mixture-of-experts model can run on a single gaming PC at 165 to 207 tokens/s when the experts are kept in RAM and only the most frequently used experts are cached on the GPU. The memory split is performed by Strata. LocalDeploy manages the model in the same way as the other models: the memory is checked before the 84&nbsp;GB download, the model is started and stopped on demand, the speed and the memory usage are displayed live, and other applications reach the model through the same OpenAI- and Anthropic-compatible address as the other models. I use this model as the default model of my coding assistant. For quick questions, a small model starts significantly faster; see <a href="/writing/timed-first-run-private-ai-model/">A Timed First Run of a Private AI Model with LocalDeploy</a>.</p>
   </section>
 
   <div class="col block">
