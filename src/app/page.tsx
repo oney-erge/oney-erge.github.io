@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { HomepageSectionNav } from "@/components/homepage-section-nav";
 import { ProjectVisual } from "@/components/project-visual";
-import { WritingTimeline, newestFirst } from "@/components/writing-timeline";
+import { WritingByMonth, newestFirst } from "@/components/writing-timeline";
 import { projects, type Project } from "@/data/projects";
 import { SITE_MODIFIED, SITE_PUBLISHED, SITE_YEAR } from "@/data/site";
 import { writingPosts } from "@/data/writing";
@@ -391,7 +391,7 @@ export default function Home() {
             <h2 id="writing-heading">Writing</h2>
             <p>Notes on running AI models on personal computers: private deployment, inference engines, GPU memory, speed and local decision models.</p>
           </header>
-          <WritingTimeline posts={newestFirst(writingPosts).slice(0, 4)} />
+          <WritingByMonth posts={newestFirst(writingPosts).slice(0, 6)} />
           <Link className={styles.textLink} href="/writing/">All {writingPosts.length} articles <Arrow /></Link>
         </section>
 

@@ -3,6 +3,7 @@ import { getSeries, getSeriesParts, type WritingPost } from "@/data/writing";
 import styles from "./writing-timeline.module.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /** Newest first; parts of a series published together stay in reading order. */
 export function newestFirst(posts: WritingPost[]): WritingPost[] {
@@ -57,5 +58,41 @@ export function WritingTimeline({
         );
       })}
     </ol>
+  );
+}
+
+/** A short list for the home page: one line per post, grouped under the month and year it was published. */
+export function WritingByMonth({ posts }: { posts: WritingPost[] }) {
+  const months: { key: string; label: string; posts: WritingPost[] }[] = [];
+  for (const post of posts) {
+    const key = post.datePublished.slice(0, 7);
+    const last = months[months.length - 1];
+    if (last && last.key === key) last.posts.push(post);
+    else {
+      const [year, month] = key.split("-").map(Number);
+      months.push({ key, label: `${MONTH_NAMES[month - 1]} ${year}`, posts: [post] });
+    }
+  }
+
+  return (
+    <div className={styles.byMonth}>
+      {months.map((group) => (
+        <section className={styles.month} key={group.key} aria-labelledby={`month-${group.key}`}>
+          <h3 className={styles.monthLabel} id={`month-${group.key}`}>
+            <time dateTime={group.key}>{group.label}</time>
+          </h3>
+          <ol className={styles.rows}>
+            {group.posts.map((post) => (
+              <li key={post.slug}>
+                <Link className={styles.row} href={post.href}>
+                  <span className={styles.rowTitle}>{post.title}</span>
+                  <span className={styles.rowSeries}>{getSeries(post.seriesId).collectionLabel}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
   );
 }
