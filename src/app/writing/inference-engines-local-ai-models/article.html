@@ -1,7 +1,7 @@
 <article class="post" id="post-root">
   <header class="col hero">
     <h1>Inference Engines for Local AI Models</h1>
-    <p class="deck">llama.cpp, Ollama, vLLM and Strata all run open models on your own computer, but they are made for different jobs. What each one is for, how LocalDeploy uses them, what a decision model is and how it compares with a language model, and the speed checks I did on my computers.</p>
+    <p class="deck">llama.cpp, Ollama, vLLM and Strata all run open models on your own computer, but they are made for different jobs. What each one is for, how LocalDeploy uses them, what a decision model is and how it compares with a language model, and speed checks on my computers.</p>
     <div class="byline"><span>Oney Erge</span><time datetime="2026-12-07">December 7, 2026</time><span>7 min read</span></div>
   </header>
 
@@ -47,7 +47,7 @@
 
   <div class="col prose">
     <p>This is useful wherever a program has to choose: which model should answer a message, whether a request needs reasoning, or whether a message tries to override the assistant's instructions. A router such as <code>local/auto</code> uses one to send each new message to the right local model, and when the decision model is not sure, the message goes to a language model instead.</p>
-    <p>To compare the two, both were given the same routing question on my desktop and my laptop: 98 hand-labeled messages to a computer-agent bot, each with one of 15 routes (chat, files, browser, reminders, etc.) <a class="cite" href="#ref-8">[8]</a>. The decision model was d3-lite (0.85B parameters) on the CPU. <b>Get &amp; run</b> downloaded it, made a smaller Q4_K_M copy and started it in about half a minute.</p>
+    <p>To compare the two, both were given the same routing question on my desktop and my laptop: 98 hand-labeled messages to a computer-agent bot, each with one of 15 routes (chat, files, browser, reminders, etc.) <a class="cite" href="#ref-8">[8]</a>. The decision model was d3-lite (0.85B parameters) on the CPU. <b>Get &amp; run</b> downloaded it, made a smaller Q4_K_M copy and started it in about half a minute. The decision model on the GPU and a 27B language model are the next run; their rows in Table 2 are placeholders until then.</p>
   </div>
 
   <div class="wide block">
@@ -58,6 +58,8 @@
         <tbody>
           <tr class="pick"><th scope="row">d3-lite decision model</th><td data-label="Computer">Desktop</td><td data-label="Runs on">CPU</td><td data-label="Right" class="num">93%</td><td data-label="Time" class="num">0.28&nbsp;s</td><td data-label="GPU memory" class="num">none (1.1&nbsp;GB of RAM)</td></tr>
           <tr><th scope="row">Qwen3.5 9B language model</th><td data-label="Computer">Desktop</td><td data-label="Runs on">GPU</td><td data-label="Right" class="num">85%</td><td data-label="Time" class="num">0.10&nbsp;s</td><td data-label="GPU memory" class="num">7.3&nbsp;GB</td></tr>
+          <tr><th scope="row">d3-lite decision model</th><td data-label="Computer">Desktop</td><td data-label="Runs on">GPU</td><td data-label="Right" class="num">to be measured</td><td data-label="Time" class="num">to be measured</td><td data-label="GPU memory" class="num">to be measured</td></tr>
+          <tr><th scope="row">Qwen3.8 27B language model</th><td data-label="Computer">Desktop</td><td data-label="Runs on">GPU</td><td data-label="Right" class="num">to be measured</td><td data-label="Time" class="num">to be measured</td><td data-label="GPU memory" class="num">to be measured</td></tr>
           <tr class="pick"><th scope="row">d3-lite decision model</th><td data-label="Computer">Laptop</td><td data-label="Runs on">CPU</td><td data-label="Right" class="num">93%</td><td data-label="Time" class="num">0.53&nbsp;s</td><td data-label="GPU memory" class="num">none (1.0&nbsp;GB of RAM)</td></tr>
           <tr><th scope="row">Qwen3-VL 8B language model</th><td data-label="Computer">Laptop</td><td data-label="Runs on">GPU and CPU</td><td data-label="Right" class="num">92%</td><td data-label="Time" class="num">15.3&nbsp;s</td><td data-label="GPU memory" class="num">8.1&nbsp;GB, GPU and RAM</td></tr>
         </tbody>
@@ -66,12 +68,12 @@
   </div>
 
   <div class="col prose">
-    <p>The decision model on the CPU chose the right route as often as or more often than the language models, without using any GPU memory. On the desktop, the 9B language model was faster, since a short answer on an RTX&nbsp;5090 takes only a tenth of a second, but it was right less often and it needed 7.3&nbsp;GB of GPU memory; once it even answered the question itself instead of choosing a route. On the laptop, where the language model does not fit in the 8&nbsp;GB GPU, it took 15.3&nbsp;s per message, while the decision model still answered in about half a second, i.e. about 30 times faster. The decision model's probabilities are also useful: 5 of its 7 mistakes had a probability below 0.9, so with a 0.9 threshold those messages would have gone to a language model. In practice the GPU is busy with the language model you work with, and Strata even runs alone on it, so a decision model that runs on the CPU next to them is the practical choice.</p>
+    <p>The decision model on the CPU chose the right route as often as or more often than the 9B and 8B language models, without using any GPU memory. On the desktop, the 9B language model was faster, since a short answer on an RTX&nbsp;5090 takes only a tenth of a second, but it was right less often and it needed 7.3&nbsp;GB of GPU memory; once it even answered the question itself instead of choosing a route. On the laptop, where the language model does not fit in the 8&nbsp;GB GPU, it took 15.3&nbsp;s per message, while the decision model still answered in about half a second, i.e. about 30 times faster. The decision model's probabilities are also useful: 5 of its 7 mistakes had a probability below 0.9, so with a 0.9 threshold those messages would have gone to a language model. In practice the GPU is busy with the language model you work with, and Strata even runs alone on it, so a decision model that runs on the CPU next to them is the practical choice.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-checks">
     <h2 id="h-checks">Speed Checks on My Desktop</h2>
-    <p>llama.cpp is LocalDeploy's default engine, so I checked which of its settings are worth turning on, on my desktop (the specifications are in <a href="/writing/private-ai-model-deployment-localdeploy/">the first post</a>).</p>
+    <p>llama.cpp is LocalDeploy's default engine, so its settings were checked on my desktop (the specifications are in <a href="/writing/private-ai-model-deployment-localdeploy/">the first post</a>) to see which are worth turning on.</p>
     <p>The first one is <b>MTP drafting</b>. Some recent models, such as Qwen3.8&nbsp;27B, come with extra multi-token-prediction (MTP) layers that guess the next few tokens <a class="cite" href="#ref-1">[1]</a>. The full model checks the guesses in one pass and keeps the ones it would have written itself <a class="cite" href="#ref-2">[2]</a>, so the output stays exactly the same and fewer passes are needed.</p>
   </section>
 
