@@ -323,9 +323,9 @@ const allPosts: WritingPost[] = [
     href: "/writing/177b-moe-model-locally/",
     title: "Running a 177B Mixture-of-Experts Model Locally",
     searchTitle: "Running a 177B Mixture-of-Experts Model Locally on One RTX 5090 with Strata and LocalDeploy",
-    hook: "Qwen3.8-Flash-Next has 177B parameters and an 84 GB file; my GPU has 32 GB. As a mixture of experts it uses about 6B per token, so the experts wait in RAM, and it runs my coding assistant at 165 to 207 tokens/s.",
+    hook: "I tried Qwen 27B and 35B models as a local coding assistant and they were not enough, so I moved to a 177B mixture-of-experts model. It fits a 32 GB GPU with the experts in RAM and writes 165 to 207 tokens/s, about twice the published speed of GPT-5.",
     description:
-      "Why a 177B mixture-of-experts model as a local coding assistant, how it fits a 32 GB GPU with the experts in RAM (Strata through LocalDeploy), and what it costs: 165 to 207 tokens per second, 2.5 to 4 GB of RAM left.",
+      "Why a 177B mixture-of-experts model as a local coding assistant after Qwen 27B and 35B, how it fits a 32 GB GPU with the experts in RAM (Strata through LocalDeploy), how its 165 to 207 tokens per second compare with cloud models, and what it costs.",
     seriesId: "local-ai",
     part: 3,
     status: "published",

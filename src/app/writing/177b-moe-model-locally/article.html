@@ -1,13 +1,14 @@
 <article class="post" id="post-root">
   <header class="col hero">
     <h1>Running a 177B Mixture-of-Experts Model Locally</h1>
-    <p class="deck">Why I run Qwen3.8-Flash-Next, a model with 177 billion parameters, as my coding assistant on my own computer, how a mixture-of-experts model that needs 84&nbsp;GB fits a 32&nbsp;GB GPU, and how fast it is: 165 to 207 tokens/s.</p>
+    <p class="deck">I tried several Qwen models as a local coding assistant before settling on Qwen3.8-Flash-Next, a mixture-of-experts model with 177B parameters. How an 84&nbsp;GB model fits a 32&nbsp;GB GPU, and how fast it runs: 165 to 207 tokens/s, faster than the published speeds of the cloud models I compare it with.</p>
     <div class="byline"><span>Oney Erge</span><time datetime="2026-12-07">December 7, 2026</time><span>5 min read</span></div>
   </header>
 
   <div class="col prose">
-    <p>I use a local model as my coding assistant. The smaller models I tried did not reach the performance I was looking for, and the larger open models do not fit in the memory of a GPU. Qwen3.8-Flash-Next has 176.9B parameters, and even compressed to about 3 bits per weight (the IQ3_S quantization) its file is 83.6&nbsp;GB, while an RTX&nbsp;5090 has 32&nbsp;GB.</p>
-    <p>What makes it possible is that the model is a <b>mixture of experts</b> (MoE). Instead of one large block, each layer has many smaller blocks called experts, and a router picks a few of them for every token. Only about 6B of the 176.9B parameters are used for any given token.</p>
+    <p>I tried different models, mostly Qwen, as a local coding assistant, which is a difficult task when the projects are long. I used the Qwen 27B and 35B models and tried different approaches, and they were not at an adequate level for that work. Then I decided to go with a mixture-of-experts model with 177B parameters, Qwen3.8-Flash-Next, and this post is about that experience.</p>
+    <p>Even compressed to about 3 bits per weight (the IQ3_S quantization), the model file is 84&nbsp;GB, while the RTX&nbsp;5090 in the desktop has 32&nbsp;GB. However, only about 6B of its parameters, about 3&nbsp;GB at this quantization, are active for any given token, so it fits with the rest in RAM, and it is fast: 165 to 207 tokens/s.</p>
+    <p>This works because the model is a <b>mixture of experts</b> (MoE). Instead of one large block, each layer has many smaller blocks called experts, and a router picks a few of them for every token, so only about 6B of the 176.9B parameters do the work for each token.</p>
   </div>
 
   <div class="wide block">
@@ -69,12 +70,20 @@
 
   <div class="col prose">
     <p>It is fast enough for interactive coding: 165 to 207 tokens/s on coding and writing prompts, and a coding agent using it fixed a small test repository in 26&nbsp;s. The only wait you notice is the first prompt of a session, the agent's long instructions, which takes about 17&nbsp;s to read; after that the prompt is cached and every turn starts almost at once. It also found a fact hidden in a long text in all 5 tries, up to 122K tokens, so the whole context can be used.</p>
+    <p>To put 165 to 207 tokens/s in perspective: on their own APIs, GPT-5 (high) generates about 100 tokens/s and Claude Sonnet models about 45 to 100 tokens/s, as measured by Artificial Analysis <a class="cite" href="#ref-3">[3]</a>. So on the desktop this model writes its answers about twice as fast as the fastest of them. Figure 3 shows what that difference feels like.</p>
+  </div>
+
+  <div class="wide block">
+    <figure class="shot" aria-labelledby="speed-cap">
+      <img src="/media/token-speed-local-vs-cloud.webp" width="1400" height="620" loading="lazy" alt="Animation: the same Python answer streams in two panels. On the left, Qwen3.8-Flash-Next on the desktop at about 185 tokens per second finishes in about 2.4 seconds; on the right, GPT-5 (high) at about 100 tokens per second finishes in about 4.4 seconds.">
+      <figcaption id="speed-cap"><b>Figure 3.</b> The same coding answer streamed at about 185 tokens/s, the middle of this model's measured range, and at about 100 tokens/s, GPT-5 (high)'s published speed <a class="cite" href="#ref-3">[3]</a>. An illustration at those rates (1 token taken as about 4 characters); it shows writing speed only, not the wait for the first token.</figcaption>
+    </figure>
   </div>
 
   <section class="col prose" aria-labelledby="h-cost">
     <h2 id="h-cost">What It Costs</h2>
-    <p>The main cost is RAM. With 2.5 to 4&nbsp;GB left, the computer is mostly the model's while it runs, so this is a setup for a machine that can be dedicated to it. The 84&nbsp;GB download and about a minute to start also make it a model for long sessions rather than for a quick question. LocalDeploy lists 12&nbsp;GB of GPU memory and 60&nbsp;GB of RAM as the minimum, but it was measured only on the RTX&nbsp;5090; a smaller GPU caches fewer experts, and how much slower that makes it was not measured.</p>
-    <p>I use this model as the default model of my coding assistant. For quick questions a small model starts much faster; see <a href="/writing/private-ai-model-deployment-localdeploy/">Private AI Model Deployment with LocalDeploy</a>.</p>
+    <p>The main cost is RAM: with 2.5 to 4&nbsp;GB left, the computer is mostly the model's while it runs, so this is a setup for a machine that can be dedicated to it. The 84&nbsp;GB download and about a minute to start also make it a model for long sessions rather than for a quick question. LocalDeploy lists 12&nbsp;GB of GPU memory and 60&nbsp;GB of RAM as the minimum, but it was measured only on the RTX&nbsp;5090; a smaller GPU caches fewer experts, and how much slower that makes it was not measured.</p>
+    <p>I use this model as one of the models of my coding assistant, and it does an okay job. I really like the speed, and the control I have compared to cloud solutions. For quick questions a small model starts much faster; see <a href="/writing/private-ai-model-deployment-localdeploy/">Private AI Model Deployment with LocalDeploy</a>.</p>
   </section>
 
   <div class="col block">
@@ -86,6 +95,7 @@
     <ol class="refs">
       <li id="ref-1"><span><a href="https://github.com/Niko1221/Strata">Strata</a>: very large mixture-of-experts models on one consumer GPU.</span></li>
       <li id="ref-2"><span>O. Erge, LocalDeploy <a href="https://github.com/oney-erge/LocalDeploy/blob/main/docs/STRATA.md"><code>docs/STRATA.md</code></a>: setup, settings and the measurements in Table 1.</span></li>
+      <li id="ref-3"><span>Artificial Analysis, output speed on the providers' own APIs (accessed December 7, 2026): <a href="https://artificialanalysis.ai/models/comparisons/claude-sonnet-4-6-vs-gpt-5">Claude Sonnet 4.6 vs GPT-5 (high)</a> and <a href="https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-non-reasoning-vs-gpt-5">Claude Sonnet 5 vs GPT-5 (high)</a>. Cloud speeds change often.</span></li>
     </ol>
   </section>
 </article>
