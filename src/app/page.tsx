@@ -391,8 +391,8 @@ export default function Home() {
             <h2 id="writing-heading">Writing</h2>
             <p>Notes on running AI models on personal computers: private deployment, inference engines, GPU memory, speed and local decision models.</p>
           </header>
-          <WritingByMonth posts={newestFirst(writingPosts).slice(0, 6)} />
-          <Link className={styles.textLink} href="/writing/">All {writingPosts.length} articles <Arrow /></Link>
+          <WritingByMonth posts={newestFirst(writingPosts)} />
+          <Link className={styles.textLink} href="/writing/">All articles, with summaries <Arrow /></Link>
         </section>
 
         <section className={`${styles.section} ${styles.experience}`} id="background" aria-labelledby="background-heading">

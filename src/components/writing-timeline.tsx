@@ -61,18 +61,19 @@ export function WritingTimeline({
   );
 }
 
-/** A short list for the home page: one line per post, grouped under the month and year it was published. */
+/** The home page list: every post on one numbered line, grouped under the month and year it was published. */
 export function WritingByMonth({ posts }: { posts: WritingPost[] }) {
-  const months: { key: string; label: string; posts: WritingPost[] }[] = [];
-  for (const post of posts) {
+  const months: { key: string; label: string; items: { post: WritingPost; n: number }[] }[] = [];
+  posts.forEach((post, i) => {
     const key = post.datePublished.slice(0, 7);
     const last = months[months.length - 1];
-    if (last && last.key === key) last.posts.push(post);
+    const item = { post, n: i + 1 };
+    if (last && last.key === key) last.items.push(item);
     else {
       const [year, month] = key.split("-").map(Number);
-      months.push({ key, label: `${MONTH_NAMES[month - 1]} ${year}`, posts: [post] });
+      months.push({ key, label: `${MONTH_NAMES[month - 1]} ${year}`, items: [item] });
     }
-  }
+  });
 
   return (
     <div className={styles.byMonth}>
@@ -80,13 +81,19 @@ export function WritingByMonth({ posts }: { posts: WritingPost[] }) {
         <section className={styles.month} key={group.key} aria-labelledby={`month-${group.key}`}>
           <h3 className={styles.monthLabel} id={`month-${group.key}`}>
             <time dateTime={group.key}>{group.label}</time>
+            <span className={styles.monthCount}>
+              {group.items.length} {group.items.length === 1 ? "article" : "articles"}
+            </span>
           </h3>
-          <ol className={styles.rows}>
-            {group.posts.map((post) => (
+          <ol className={styles.rows} start={group.items[0].n}>
+            {group.items.map(({ post, n }) => (
               <li key={post.slug}>
                 <Link className={styles.row} href={post.href}>
+                  <span className={styles.rowNumber} aria-hidden="true">{n}</span>
                   <span className={styles.rowTitle}>{post.title}</span>
-                  <span className={styles.rowSeries}>{getSeries(post.seriesId).collectionLabel}</span>
+                  <span className={styles.tag} data-series={post.seriesId}>
+                    {getSeries(post.seriesId).collectionLabel}
+                  </span>
                 </Link>
               </li>
             ))}
