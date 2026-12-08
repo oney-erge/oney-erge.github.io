@@ -6,7 +6,7 @@
   </header>
 
   <div class="col prose">
-    <p>I use a local model as my coding assistant. The smaller models I tried did not reach the performance I was looking for, and the larger open models do not fit in the memory of a GPU. Qwen3.8-Flash-Next has 176.9B parameters, and even compressed to about 3 bits per weight (the IQ3_S quantization) its file is 83.6&nbsp;GB, while my RTX&nbsp;5090 has 32&nbsp;GB.</p>
+    <p>I use a local model as my coding assistant. The smaller models I tried did not reach the performance I was looking for, and the larger open models do not fit in the memory of a GPU. Qwen3.8-Flash-Next has 176.9B parameters, and even compressed to about 3 bits per weight (the IQ3_S quantization) its file is 83.6&nbsp;GB, while an RTX&nbsp;5090 has 32&nbsp;GB.</p>
     <p>What makes it possible is that the model is a <b>mixture of experts</b> (MoE). Instead of one large block, each layer has many smaller blocks called experts, and a router picks a few of them for every token. Only about 6B of the 176.9B parameters are used for any given token.</p>
   </div>
 
@@ -36,21 +36,21 @@
         <div><dt>RAM left free</dt><dd>2.5–4&nbsp;GB</dd></div>
         <div><dt>On the SSD</dt><dd>embeddings</dd></div>
       </dl>
-      <figcaption id="place-cap"><b>Figure 2.</b> Where the 84&nbsp;GB model lives on my computer. The GPU holds the layers used by every token, the KV cache for a 128K-token context and a cache of the most-used experts; the RAM holds all the experts; a large embedding table is read from the SSD as needed <a class="cite" href="#ref-2">[2]</a>.</figcaption>
+      <figcaption id="place-cap"><b>Figure 2.</b> Where the 84&nbsp;GB model lives on the desktop. The GPU holds the layers used by every token, the KV cache for a 128K-token context and a cache of the most-used experts; the RAM holds all the experts; a large embedding table is read from the SSD as needed <a class="cite" href="#ref-2">[2]</a>.</figcaption>
     </figure>
   </div>
 
   <div class="col prose">
-    <p>The GPU keeps what every token needs (the shared layers and the KV cache, i.e. the model's memory of the conversation so far) and about 21&nbsp;GB of the most-used experts, which is 45% of the expert slots. All 50&nbsp;GB of experts sit in RAM, and an expert that is not in the GPU cache is copied over when it is needed. The price is RAM: with 64&nbsp;GB installed, only 2.5 to 4&nbsp;GB was left for everything else.</p>
+    <p>The GPU keeps what every token needs (the shared layers and the KV cache, i.e. the model's memory of the conversation so far) and about 21&nbsp;GB of the most-used experts, which is 45% of the expert slots. All 50&nbsp;GB of experts sit in RAM, and an expert that is not in the GPU cache is copied over when it is needed (what such copies cost is explained in <a href="/writing/moving-weights-storage-to-gpu/">Why Weight Offloading Slows Inference</a>). The price is RAM: with 64&nbsp;GB installed, only 2.5 to 4&nbsp;GB was left for everything else.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-results">
     <h2 id="h-results">How Fast It Is</h2>
-    <p>This runs on my desktop (RTX&nbsp;5090, 64&nbsp;GB of RAM; the full specifications are in <a href="/writing/private-ai-model-deployment-localdeploy/">the first post</a>), with Strata through LocalDeploy, a 128K-token context and an 8-bit KV cache.</p>
+    <p>This runs on the desktop from the <a href="/writing/private-ai-model-deployment-localdeploy/">hardware specs</a> (RTX&nbsp;5090, 64&nbsp;GB of RAM), with Strata through LocalDeploy, a 128K-token context and an 8-bit KV cache.</p>
   </section>
 
   <div class="wide block">
-    <p class="tcap"><b>Table 1.</b> Qwen3.8-Flash-Next (IQ3_S) served by Strata through LocalDeploy on my desktop <a class="cite" href="#ref-2">[2]</a>.</p>
+    <p class="tcap"><b>Table 1.</b> Qwen3.8-Flash-Next (IQ3_S) served by Strata through LocalDeploy on the desktop <a class="cite" href="#ref-2">[2]</a>.</p>
     <div class="tablewrap">
       <table class="responsive-table">
         <thead><tr><th scope="col">Test</th><th scope="col" class="num">Result</th></tr></thead>

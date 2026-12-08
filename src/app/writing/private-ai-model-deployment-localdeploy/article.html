@@ -13,7 +13,7 @@
       <li>No cost per request: once the model is downloaded, there is no token cost and no subscription.</li>
       <li>It works offline, and you have control: the model does not change unless you change it.</li>
     </ul>
-    <p>However, getting a model to run takes several decisions that need some experience. First, there are thousands of open models to choose from. Second, each model is published in many quantized versions (Q4_K_M, Q8_0, etc.), i.e. compressed copies with different sizes, speeds and quality, and one of them has to be picked. Third, that version has to fit your GPU memory and RAM, with room left for the conversation. Fourth, an inference engine such as llama.cpp <a class="cite" href="#ref-3">[3]</a>, Ollama or vLLM has to be installed and started with settings that suit your hardware. Finally, every tool that should use the model (a chat app, a coding assistant, your own code) needs its address and its name.</p>
+    <p>However, getting a model to run takes several decisions that need some experience. First, there are thousands of open models to choose from. Second, each model is published in many quantized versions (Q4_K_M, Q8_0, etc.), i.e. compressed copies with different sizes, speeds and quality, and one of them has to be picked. Third, that version has to fit your GPU memory and RAM, with room left for the conversation (how to estimate that is in <a href="/writing/llm-memory-requirements-consumer-gpu/">How to Run a 14B Model on an 8 GB GPU</a>). Fourth, an inference engine such as llama.cpp <a class="cite" href="#ref-3">[3]</a>, Ollama or vLLM has to be installed and started with settings that suit your hardware. Finally, every tool that should use the model (a chat app, a coding assistant, your own code) needs its address and its name.</p>
     <p>I built <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a> for my own research, where my code calls several local models through an API, and made it open source in case it is useful to someone out there. It reads the GPU, RAM and disk of the computer and makes these decisions.</p>
   </section>
 
@@ -36,17 +36,17 @@
   </div>
 
   <div class="col prose">
-    <p>LocalDeploy is connected to Hugging Face, the Ollama library, LM Studio's picks and ModelScope, so you can browse the models in its user interface, pick what you need (a coding agent, chat, images, long documents, etc.) and see which version fits your computer, the memory it needs and the speed to expect before anything is downloaded. Then you download and start the model with one click (<b>Get &amp; run</b>). After that, you can chat with it, compare two models side by side or benchmark them on your own questions, or only use its address from your tools. One of the ways I use it is the last one: my coding assistant and my research code reach their models through LocalDeploy, and I can move a name to another model without changing anything in them.</p>
+    <p>LocalDeploy is connected to Hugging Face, the Ollama library, LM Studio's picks and ModelScope, so you can browse the models in its user interface (Figure 4), pick what you need (a coding agent, chat, images, long documents, etc.) and see which version fits your computer, the memory it needs and the speed to expect before anything is downloaded. Then you download and start the model with one click (<b>Get &amp; run</b>). After that, you can chat with it, compare two models side by side or benchmark them on your own questions, or only use its address from your tools. One of the ways I use it is the last one: my coding assistant and my research code reach their models through LocalDeploy, and I can move a name to another model without changing anything in them.</p>
     <p>The engines are covered in <a href="/writing/inference-engines-local-ai-models/">Inference Engines for Local AI Models</a>, and a model that is much larger than the GPU in <a href="/writing/177b-moe-model-locally/">Running a 177B Mixture-of-Experts Model Locally</a>.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-pcs">
-    <h2 id="h-pcs">My Computers</h2>
-    <p>All the results in this series come from two computers, my desktop and my laptop:</p>
+    <h2 id="h-pcs">Hardware Specs</h2>
+    <p>The results in this series were measured on a desktop and a laptop:</p>
   </section>
 
   <div class="wide block">
-    <p class="tcap"><b>Table 1.</b> The computers used in this series.</p>
+    <p class="tcap"><b>Table 1.</b> Hardware used in this series.</p>
     <div class="tablewrap">
       <table class="responsive-table">
         <thead><tr><th scope="col">Part</th><th scope="col">Desktop</th><th scope="col">Laptop</th></tr></thead>
@@ -63,7 +63,7 @@
 
   <section class="col prose" aria-labelledby="h-first">
     <h2 id="h-first">How the First Run Looks</h2>
-    <p>These are the exact steps on a computer with nothing installed for local AI, here my desktop with an empty LocalDeploy folder:</p>
+    <p>These are the exact steps on a computer with nothing installed for local AI, here the desktop from Table 1 with an empty LocalDeploy folder:</p>
     <ol class="procedure">
       <li><span>Step 1</span><span>Open a terminal (PowerShell on Windows, Terminal on macOS or Linux) and install LocalDeploy with <code>pip install localdeploy</code>. It needs Python 3.11 or newer.</span></li>
       <li><span>Step 2</span><span>In the same terminal, type <code>localdeploy</code> and press Enter. LocalDeploy opens in your browser. Keep the terminal open while you use it; <code>Ctrl+C</code> stops it.</span></li>
@@ -95,7 +95,7 @@
     <figure class="lanes" aria-labelledby="time-cap">
       <div class="scroll fig-wide"><svg viewBox="0 0 760 172" role="img" aria-label="Timeline: installing with pip took under a minute. Get and run took under two and a half minutes, about two of them the download, then the start and a short check."><text class="tl-row" x="0" y="50">pip install</text><rect class="tl-gray" x="150" y="30" width="90.0" height="32" rx="3"/><text class="tl-note" x="248.0" y="51">under a minute</text><text class="tl-row" x="0" y="112">Get &amp; run</text><rect class="tl-orange" x="150" y="92" width="403.2" height="32" rx="3"/><text class="tl-in2" x="351.6" y="113">download, about 2 min</text><rect class="tl-blue" x="555.2" y="92" width="77.2" height="32" rx="3"/><text class="tl-in2" x="593.8" y="113">start, check</text><line class="tl-done" x1="632.4" y1="84" x2="632.4" y2="132"/><text class="tl-note" x="640.4" y="113">under 2.5 min</text><line class="c-grid" x1="150" y1="148" x2="690.0" y2="148"/><text class="c-text" x="150.0" y="166" text-anchor="start">0</text><text class="c-text" x="258.0" y="166" text-anchor="middle">0.5 min</text><text class="c-text" x="366.0" y="166" text-anchor="middle">1 min</text><text class="c-text" x="474.0" y="166" text-anchor="middle">1.5 min</text><text class="c-text" x="582.0" y="166" text-anchor="middle">2 min</text><text class="c-text" x="690.0" y="166" text-anchor="middle">2.5 min</text></svg></div>
       <svg class="fig-narrow fit" viewBox="0 0 340 188" role="img" aria-label="Timeline: installing with pip took under a minute. Get and run took under two and a half minutes, about two of them the download, then the start and a short check."><text class="tl-row" x="0" y="14">pip install</text><rect class="tl-gray" x="0" y="22" width="50.0" height="28" rx="3"/><text class="tl-note" x="58.0" y="41">under a minute</text><text class="tl-row" x="0" y="74">Get &amp; run</text><rect class="tl-orange" x="0" y="82" width="224.0" height="28" rx="3"/><text class="tl-in2" x="112.0" y="101">download, about 2 min</text><rect class="tl-blue" x="226.0" y="82" width="42.0" height="28" rx="3"/><line class="tl-done" x1="268.0" y1="76" x2="268.0" y2="116"/><text class="tl-note" x="274.0" y="101">2.5</text><text class="c-text" x="226.0" y="130">start, check</text><line class="c-grid" x1="0" y1="150" x2="300.0" y2="150"/><text class="c-text" x="0.0" y="168" text-anchor="start">0</text><text class="c-text" x="120.0" y="168" text-anchor="middle">1 min</text><text class="c-text" x="240.0" y="168" text-anchor="middle">2 min</text></svg>
-      <figcaption id="time-cap"><b>Figure 2.</b> The first run on my desktop: installing took under a minute, and the model was ready under 2.5 minutes after <b>Get &amp; run</b> <a class="cite" href="#ref-1">[1]</a>.</figcaption>
+      <figcaption id="time-cap"><b>Figure 2.</b> The first run on the desktop: installing took under a minute, and the model was ready under 2.5 minutes after <b>Get &amp; run</b> <a class="cite" href="#ref-1">[1]</a>.</figcaption>
     </figure>
   </div>
 
@@ -103,16 +103,32 @@
     <p>So from an empty computer to a private model answering takes a few minutes, and the download part depends on your connection. Once the model was running, the first token of the answer came in about 0.1&nbsp;s. The time to the first token is how long you wait before the answer starts, and in a chat that is what feels fast or slow.</p>
   </div>
 
-  <section class="col prose" aria-labelledby="h-help">
-    <h2 id="h-help">How LocalDeploy Helps on the First Run</h2>
-    <p>A few simple things make the first run easier:</p>
-    <ul>
-      <li>You start with a small model that answers right away. When you want a stronger one, <b>Pick the best model for me</b> chooses the best model for what you need that fits your computer.</li>
-      <li>If your computer has little free memory, LocalDeploy shows how much is free and offers <b>Start anyway</b>, instead of refusing to start the model.</li>
-      <li>One click connects coding assistants such as OpenCode and Continue to the model, so you do not have to type addresses and names by hand.</li>
-    </ul>
-    <p>On a computer without a GPU, the same steps work with smaller models, and the answers come more slowly.</p>
+  <section class="col prose" aria-labelledby="h-where">
+    <h2 id="h-where">Where to Click</h2>
+    <p>After the first run, three places in LocalDeploy cover most of what you need. On a computer without a GPU, they work the same way with smaller models, and the answers come more slowly.</p>
   </section>
+
+  <div class="wide block">
+    <figure class="shot" aria-labelledby="pick-cap">
+      <img src="/media/localdeploy-pick-best-model.webp" width="1130" height="288" loading="lazy" alt="The Pick the best model for me card on LocalDeploy's Home page, with the For menu (1) and the Pick the best model for me button (2) highlighted.">
+      <figcaption id="pick-cap"><b>Figure 3.</b> Home. Choose what the model is for (1) and click <b>Pick the best model for me</b> (2): LocalDeploy ranks the models that fit this computer, downloads the best one and starts it.</figcaption>
+    </figure>
+  </div>
+
+  <div class="wide block">
+    <figure class="shot" aria-labelledby="disc-cap">
+      <img src="/media/localdeploy-discover.webp" width="2304" height="920" loading="lazy" alt="LocalDeploy's Discover page, with the use-case tabs (1), a Get and run button (2), and the search field and Search button (3) highlighted.">
+      <figcaption id="disc-cap"><b>Figure 4.</b> Discover. Pick a use case (1) to see the models recommended for this computer, with the version, the memory and the speed of each, and start one with <b>Get &amp; run</b> (2); or search Hugging Face, the Ollama library, LM Studio's picks and ModelScope by name (3).</figcaption>
+    </figure>
+  </div>
+
+  <div class="wide block">
+    <figure class="shot" aria-labelledby="addr-cap">
+      <img src="/media/localdeploy-addresses.webp" width="754" height="464" loading="lazy" alt="The Addresses card on LocalDeploy's Clients page, with the OpenAI-compatible address and its Copy button (1) and the Test connection button (2) highlighted.">
+      <figcaption id="addr-cap"><b>Figure 5.</b> Clients. Copy the address (1) and give it to your app together with a model name, such as <code>local/chat</code>; <b>Test connection</b> (2) checks that the name answers.</figcaption>
+    </figure>
+  </div>
+
 
   <div class="col block">
     <p class="callout"><b>Try it.</b> LocalDeploy is free and open source (MIT) on <a href="https://github.com/oney-erge/LocalDeploy">GitHub</a>. On Windows without Python, download the ZIP from GitHub and run <code>run.bat</code>. If something does not work, please open an issue there. Hope it helps.</p>

@@ -302,14 +302,14 @@ const allPosts: WritingPost[] = [
     searchTitle: "llama.cpp, Ollama, vLLM and Strata: Inference Engines for Local AI Models, with Speed Checks",
     hook: "llama.cpp, Ollama, vLLM and Strata run the same open models for different jobs. How LocalDeploy uses each, how a decision model on the CPU compares with a language model, and settings that made a model about 2.4 times faster.",
     description:
-      "What llama.cpp, Ollama, vLLM and Strata are for, how LocalDeploy runs them, a decision model on the CPU against a language model on 98 routing messages, and four llama.cpp settings measured on an RTX 5090.",
+      "What llama.cpp, Ollama, vLLM and Strata are for, how LocalDeploy runs them, where a decision model on the CPU lands against language models, and LocalDeploy's configuration layer: MTP drafting and a saved prompt cache, measured on an RTX 5090.",
     seriesId: "local-ai",
     part: 2,
     status: "published",
     datePublished: "2026-12-07T12:00:00-06:00",
     dateModified: "2026-12-07T12:00:00-06:00",
     dateLabel: "December 7, 2026",
-    readingTime: "7 min read",
+    readingTime: "8 min read",
     tags: ["Inference engines", "llama.cpp", "LocalDeploy"],
     cover: {
       label: "Same GPU, same output",

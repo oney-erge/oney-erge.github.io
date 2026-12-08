@@ -352,6 +352,8 @@
 .post .place-bar .seg { display: grid; min-width: 0; padding: 0 0.5rem; overflow: hidden; place-items: center; color: #fff; border-radius: 0.3rem; font-size: 0.78rem; font-weight: 650; white-space: nowrap; }
 .post .place-bar .rest { background: repeating-linear-gradient(90deg, var(--p-layer) 0 9px, color-mix(in srgb, var(--p-layer) 70%, #fff) 9px 10px); }
 .post .place-bar .head { background: var(--p-vocab); }
+.post figure.shot { margin: 0; }
+.post figure.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--p-line); border-radius: 0.8rem; }
 .post .place-bar .kv { background: var(--p-kv); }
 .post .place-bar .sys { background: var(--p-sys); }
 .post .place-bar .free { background: var(--p-surface-muted); color: var(--p-ink); box-shadow: inset 0 0 0 1px var(--p-line-strong); }
