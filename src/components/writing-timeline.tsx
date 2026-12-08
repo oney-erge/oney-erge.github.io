@@ -61,19 +61,27 @@ export function WritingTimeline({
   );
 }
 
-/** The home page list: every post on one numbered line, grouped under the month and year it was published. */
+/**
+ * The home page list: every post on one line, newest at the top, grouped under the month it was published.
+ * Each post keeps a fixed number in publication order (the first post is 1), so a new post adds the next number at
+ * the top and no other number changes.
+ */
 export function WritingByMonth({ posts }: { posts: WritingPost[] }) {
+  const numbered = [...posts]
+    .sort((a, b) => a.datePublished.localeCompare(b.datePublished) || a.part - b.part)
+    .map((post, i) => ({ post, n: i + 1 }))
+    .reverse();
+
   const months: { key: string; label: string; items: { post: WritingPost; n: number }[] }[] = [];
-  posts.forEach((post, i) => {
-    const key = post.datePublished.slice(0, 7);
+  for (const item of numbered) {
+    const key = item.post.datePublished.slice(0, 7);
     const last = months[months.length - 1];
-    const item = { post, n: i + 1 };
     if (last && last.key === key) last.items.push(item);
     else {
       const [year, month] = key.split("-").map(Number);
       months.push({ key, label: `${MONTH_NAMES[month - 1]} ${year}`, items: [item] });
     }
-  });
+  }
 
   return (
     <div className={styles.byMonth}>
@@ -85,7 +93,7 @@ export function WritingByMonth({ posts }: { posts: WritingPost[] }) {
               {group.items.length} {group.items.length === 1 ? "article" : "articles"}
             </span>
           </h3>
-          <ol className={styles.rows} start={group.items[0].n}>
+          <ol className={styles.rows} reversed start={group.items[0].n}>
             {group.items.map(({ post, n }) => (
               <li key={post.slug}>
                 <Link className={styles.row} href={post.href}>

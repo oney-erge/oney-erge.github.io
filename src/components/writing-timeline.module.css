@@ -122,17 +122,56 @@
   }
 }
 
-/* Home page: every post on one numbered line, grouped by month. */
+/* Home page: every post on one numbered line, newest first, on a month timeline. */
 .byMonth {
-  border-bottom: 1px solid var(--line);
+  --label: 8.5rem;
+  --rail: calc(var(--label) + 0.85rem);
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
 }
 
 .month {
+  position: relative;
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr);
-  gap: 1.25rem;
-  padding: 0.3rem 0;
-  border-top: 1px solid var(--line);
+  grid-template-columns: var(--label) minmax(0, 1fr);
+  gap: 1.7rem;
+  padding: 0.35rem 0 0.75rem;
+}
+
+/* The rail runs through every month; the dot marks where each month starts. */
+.month::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--rail);
+  width: 1px;
+  background: var(--line-strong);
+  content: "";
+}
+
+.month:first-child::before {
+  top: 1.2rem;
+}
+
+.month:last-child::before {
+  bottom: auto;
+  height: 1.2rem;
+}
+
+.month::after {
+  position: absolute;
+  top: calc(1.2rem - 5px);
+  left: calc(var(--rail) - 5px);
+  width: 11px;
+  height: 11px;
+  background: var(--page);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  content: "";
+}
+
+.month:first-child::after {
+  background: var(--accent);
 }
 
 .monthLabel {
@@ -144,6 +183,7 @@
   font-size: 0.86rem;
   font-weight: 650;
   line-height: 1.3;
+  text-align: right;
   white-space: nowrap;
 }
 
@@ -222,17 +262,35 @@
 .tag[data-series="decision-models"] { --tag: #6a3fb0; }
 
 @media (max-width: 640px) {
+  .byMonth {
+    --rail: 0.4rem;
+  }
+
   .month {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding: 0.7rem 0 0.35rem;
+    padding: 0.3rem 0 0.6rem 1.5rem;
+  }
+
+  .month:first-child::before,
+  .month::after {
+    top: 0.95rem;
+  }
+
+  .month::after {
+    top: calc(0.95rem - 5px);
+  }
+
+  .month:last-child::before {
+    height: 0.95rem;
   }
 
   .monthLabel {
     display: flex;
     gap: 0.5rem;
     align-items: baseline;
-    padding: 0 0 0.25rem;
+    padding: 0.45rem 0 0.25rem;
+    text-align: left;
   }
 
   .row {
