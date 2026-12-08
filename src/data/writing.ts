@@ -51,9 +51,21 @@ export type WritingPost = {
 };
 
 export const WRITING_DESCRIPTION =
-  "Technical articles by Oney Erge on running large language models with limited GPU memory: memory budgets, context length, streamed inference, weight placement, and speculative decoding.";
+  "Articles by Oney Erge on running AI models on personal computers: a timed first run, the effect of llama.cpp settings on speed, very large models on one PC, GPU memory budgets, streamed inference, weight placement and speculative decoding.";
 
 export const writingSeries: WritingSeries[] = [
+  {
+    id: "local-ai",
+    title: "Running AI Models on a Personal Computer",
+    collectionLabel: "Local AI",
+    itemLabel: "Article",
+    description:
+      "Three measured articles on local AI with LocalDeploy: a timed first run, the effect of three llama.cpp settings on speed, and a 177B model on a single gaming PC.",
+    trailer: {
+      src: "/media/localdeploy-first-model.mp4",
+      title: "Video guide · 1 min",
+    },
+  },
   {
     id: "small-gpus",
     title: "Large Language Models on Limited GPUs",
@@ -249,6 +261,84 @@ const allPosts: WritingPost[] = [
       metric: "0.5 s",
       caption: "d3-lite · 8 CPU threads",
       note: "The 8B LLM takes about 15 s",
+    },
+  },
+  {
+    slug: "private-ai-model-deployment-localdeploy",
+    href: "/writing/private-ai-model-deployment-localdeploy/",
+    title: "Private AI Model Deployment with LocalDeploy",
+    searchTitle: "How to Run Open-Source AI Models Privately on Your Own Computer with LocalDeploy",
+    hook: "Open-source AI models can run on your own computer, privately and for free. LocalDeploy finds the models that fit your hardware, deploys and optimizes them, and lets you start using a local AI model in a few minutes.",
+    description:
+      "Why run AI models locally, what makes it hard (models, quantized versions, memory, engines, settings) and how LocalDeploy handles it: browse, download and run a model with one click, then chat, benchmark or call it through one API address.",
+    seriesId: "local-ai",
+    part: 1,
+    status: "published",
+    datePublished: "2026-12-08T12:00:00-06:00",
+    dateModified: "2026-12-08T12:00:00-06:00",
+    dateLabel: "December 8, 2026",
+    readingTime: "5 min read",
+    tags: ["Local AI", "LocalDeploy", "Private AI"],
+    cover: {
+      label: "Private AI on your computer",
+      metric: "One click",
+      caption: "Browse, download and run a model",
+      note: "llama.cpp · Ollama · vLLM · Strata",
+    },
+    video: {
+      name: "Your first AI model on your own computer, in 5 steps",
+      description:
+        "A one-minute guide: install LocalDeploy, start it, and get a private AI model answering on your own computer in about two minutes.",
+      src: "/media/localdeploy-first-model.mp4",
+      poster: "/media/localdeploy-first-model-poster.jpg",
+      duration: "PT59S",
+      uploadDate: "2026-12-06T18:00:00-06:00",
+    },
+  },
+  {
+    slug: "inference-engines-local-ai-models",
+    href: "/writing/inference-engines-local-ai-models/",
+    title: "Inference Engines for Local AI Models",
+    searchTitle: "llama.cpp, Ollama, vLLM and Strata: Inference Engines for Local AI Models, with Speed Checks",
+    hook: "llama.cpp, Ollama, vLLM and Strata run the same open models for different jobs. How LocalDeploy uses each, how a decision model on the CPU compares with a language model, and settings that made a model about 2.4 times faster.",
+    description:
+      "What llama.cpp, Ollama, vLLM and Strata are for, how LocalDeploy runs them, where a decision model on the CPU lands against language models, and LocalDeploy's configuration layer: MTP drafting and a saved prompt cache, measured on an RTX 5090.",
+    seriesId: "local-ai",
+    part: 2,
+    status: "published",
+    datePublished: "2026-12-08T12:00:00-06:00",
+    dateModified: "2026-12-08T12:00:00-06:00",
+    dateLabel: "December 8, 2026",
+    readingTime: "8 min read",
+    tags: ["Inference engines", "llama.cpp", "LocalDeploy"],
+    cover: {
+      label: "Same GPU, same output",
+      metric: "2.4×",
+      caption: "78–81 to 184–192 tokens/s",
+      note: "Qwen3.8 27B · MTP drafting",
+    },
+  },
+  {
+    slug: "177b-moe-model-locally",
+    href: "/writing/177b-moe-model-locally/",
+    title: "Running a 177B Mixture-of-Experts Model Locally",
+    searchTitle: "Running a 177B Mixture-of-Experts Model Locally on One RTX 5090 with Strata and LocalDeploy",
+    hook: "I tried Qwen 27B and 35B models as a local coding assistant and they were not enough, so I moved to a 177B mixture-of-experts model. It fits a 32 GB GPU with the experts in RAM and writes 165 to 207 tokens/s, about twice the published speed of GPT-5.",
+    description:
+      "Why a 177B mixture-of-experts model as a local coding assistant after Qwen 27B and 35B, how it fits a 32 GB GPU with the experts in RAM (Strata through LocalDeploy), how its 165 to 207 tokens per second compare with cloud models, and what it costs.",
+    seriesId: "local-ai",
+    part: 3,
+    status: "published",
+    datePublished: "2026-12-08T12:00:00-06:00",
+    dateModified: "2026-12-08T12:00:00-06:00",
+    dateLabel: "December 8, 2026",
+    readingTime: "5 min read",
+    tags: ["Mixture of experts", "Strata", "LocalDeploy"],
+    cover: {
+      label: "Qwen3.8-Flash-Next",
+      metric: "165–207",
+      caption: "Tokens/s on my RTX 5090",
+      note: "177B model · ~6B active · 32 GB GPU",
     },
   },
 ];

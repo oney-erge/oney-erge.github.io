@@ -60,3 +60,6 @@ next-env.d.ts
 !/src/app/writing/speculative-decoding-streamed-inference/
 !/src/app/writing/speculative-decoding-variants/
 !/src/app/writing/decision-model-message-routing/
+!/src/app/writing/private-ai-model-deployment-localdeploy/
+!/src/app/writing/inference-engines-local-ai-models/
+!/src/app/writing/177b-moe-model-locally/

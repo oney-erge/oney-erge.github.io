@@ -1,0 +1,172 @@
+<article class="post" id="post-root">
+  <header class="col hero">
+    <h1>Private AI Model Deployment with LocalDeploy</h1>
+    <p class="deck">Open-source AI models can run on your own computer, privately and for free, but getting one running takes many decisions. LocalDeploy streamlines that: it finds the models that fit your hardware, deploys and optimizes them for it, and lets you start using a local AI model quickly and easily.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-12-08">December 8, 2026</time><span>5 min read</span></div>
+  </header>
+
+  <section class="col prose" aria-labelledby="h-why">
+    <h2 id="h-why">Why Run AI Models Locally</h2>
+    <p>Open-source large language models, such as Qwen, Gemma and Llama, can be downloaded and run on your own computer instead of being used through cloud servers. The main benefits are:</p>
+    <ul>
+      <li>Privacy: your prompts, files and answers stay on your computer.</li>
+      <li>No cost per request: once the model is downloaded, there is no token cost and no subscription.</li>
+      <li>It works offline, and you have control: the model does not change unless you change it.</li>
+    </ul>
+    <p>However, getting a model to run takes several decisions that need some experience. First, there are thousands of open models to choose from. Second, each model is published in many quantized versions (Q4_K_M, Q8_0, etc.), i.e. compressed copies with different sizes, speeds and quality, and one of them has to be picked. Third, that version has to fit your GPU memory and RAM, with room left for the conversation (I explain how to estimate that in <a href="/writing/llm-memory-requirements-consumer-gpu/">How to Run a 14B Model on an 8 GB GPU</a>). Fourth, an inference engine such as llama.cpp <a class="cite" href="#ref-3">[3]</a>, Ollama or vLLM has to be installed and started with settings that suit your hardware. Finally, every tool that should use the model (a chat app, a coding assistant, your own code) needs its address and its name.</p>
+    <p>I built <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a> for my own research <a class="cite" href="#ref-4">[4]</a>, where my code calls several local models through an API, and made it open source in case it is useful to someone out there. It reads the GPU, RAM and disk of the computer and makes these decisions.</p>
+  </section>
+
+  <section class="col prose" aria-labelledby="h-what">
+    <h2 id="h-what">What LocalDeploy Does</h2>
+    <p>LocalDeploy sits between your tools and the inference engines: your tools talk to one address, and LocalDeploy decides which model and which engine answer.</p>
+  </section>
+
+  <div class="wide block">
+    <figure class="path" aria-labelledby="gw-cap">
+      <ol class="hops">
+        <li class="hop"><span class="hop-name">Your tools</span><span class="hop-note">chat app, coding assistant, your own code</span></li>
+        <li class="link"><span class="link-step">One address, one name</span><span class="link-speed">local/chat</span><span class="link-note">OpenAI, Anthropic and Ollama APIs</span></li>
+        <li class="hop"><span class="hop-name">LocalDeploy</span><span class="hop-note">picks the model and the version that fit, downloads, starts and measures it</span></li>
+        <li class="link"><span class="link-step">Runs it on</span><span class="link-speed">the right engine</span><span class="link-note">stops idle models to free memory</span></li>
+        <li class="hop gpu"><span class="hop-name">llama.cpp, Ollama, vLLM, Strata</span><span class="hop-note">on your GPU, RAM and SSD</span></li>
+      </ol>
+      <figcaption id="gw-cap"><b>Figure 1.</b> Where LocalDeploy sits. A tool asks for a name, such as <code>local/chat</code> or <code>local/coder</code>; LocalDeploy starts the model behind that name on the engine that suits it and passes the request on.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>LocalDeploy is connected to Hugging Face, the Ollama library, LM Studio's picks and ModelScope, so you can browse the models in its user interface (Figure 4), pick what you need (a coding agent, chat, images, long documents, etc.) and see which version fits your computer, the memory it needs and the speed to expect before anything is downloaded. Then you download and start the model with one click (<b>Get &amp; run</b>). After that, you can chat with it, compare two models side by side or benchmark them on your own questions, or only use its address from your tools. One of the ways I use it is the last one: my coding assistant and my research code reach their models through LocalDeploy, and I can move a name to another model without changing anything in them.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-pcs">
+    <h2 id="h-pcs">Hardware Specs</h2>
+    <p>The results in this series were measured on a desktop and a laptop:</p>
+  </section>
+
+  <div class="wide block">
+    <p class="tcap"><b>Table 1.</b> Hardware used in this series.</p>
+    <div class="tablewrap">
+      <table class="responsive-table">
+        <thead><tr><th scope="col">Part</th><th scope="col">Desktop</th><th scope="col">Laptop (ASUS ROG Zephyrus G15, 2021)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">GPU</th><td data-label="Desktop">NVIDIA RTX&nbsp;5090, 32&nbsp;GB</td><td data-label="Laptop">NVIDIA RTX&nbsp;3080 Laptop GPU, 8&nbsp;GB</td></tr>
+          <tr><th scope="row">CPU</th><td data-label="Desktop">AMD Ryzen&nbsp;9 9950X3D, 16 cores</td><td data-label="Laptop">AMD Ryzen&nbsp;9 5900HS, 8 cores</td></tr>
+          <tr><th scope="row">RAM</th><td data-label="Desktop">64&nbsp;GB</td><td data-label="Laptop">40&nbsp;GB</td></tr>
+          <tr><th scope="row">Storage</th><td data-label="Desktop">4&nbsp;TB NVMe SSD</td><td data-label="Laptop">1&nbsp;TB NVMe SSD</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-first">
+    <h2 id="h-first">How the First Run Looks</h2>
+    <p>These are the exact steps on a computer with nothing installed for local AI, here the desktop from Table 1 with an empty LocalDeploy folder:</p>
+    <ol class="procedure">
+      <li><span>Step 1</span><span>Open a terminal (PowerShell on Windows, Terminal on macOS or Linux) and install LocalDeploy with <code>pip install localdeploy</code>. It needs Python 3.11 or newer.</span></li>
+      <li><span>Step 2</span><span>In the same terminal, type <code>localdeploy</code> and press Enter. LocalDeploy opens in your browser. Keep the terminal open while you use it; <code>Ctrl+C</code> stops it.</span></li>
+      <li><span>Step 3</span><span>On Home, click <b>Start a quick chat</b>. Before anything is downloaded, it shows the model (Qwen3.5&nbsp;0.8B <a class="cite" href="#ref-2">[2]</a>, 740&nbsp;MB), the memory it needs and its expected speed.</span></li>
+      <li><span>Step 4</span><span>Click <b>Get &amp; run</b>. LocalDeploy downloads the model and the engine, starts the model and checks it with a short question.</span></li>
+      <li><span>Step 5</span><span>Click <b>Open Chat</b> and ask a question.</span></li>
+    </ol>
+  </section>
+
+  <div class="wide block">
+    <figure class="video" aria-labelledby="video-cap">
+      <video controls preload="metadata" playsinline poster="/media/localdeploy-first-model-poster.jpg">
+        <source src="/media/localdeploy-first-model.mp4" type="video/mp4">
+        <a href="/media/localdeploy-first-model.mp4">Download the 1-minute guide (MP4, 4.4 MB)</a>
+      </video>
+      <figcaption id="video-cap"><b>Video.</b> The five steps on a fresh install, with the waiting time sped up (1 minute, with subtitles).</figcaption>
+      <details class="transcript">
+        <summary>Transcript</summary>
+        <p>Your first AI model on your own computer, in five steps. Private, works offline, free and open source.</p>
+        <p>Step 1: install LocalDeploy with pip install localdeploy. Step 2: start it with localdeploy. LocalDeploy opens in your browser.</p>
+        <p>Step 3: click Start a quick chat. It shows what it will download before anything starts.</p>
+        <p>Step 4: click Get and run. It downloads the model and the program that runs it, then starts it. Ready in about two minutes.</p>
+        <p>Step 5: open Chat. What you type stays on your computer. Ask, or click an example: your computer answers. No account, no fees, and it works offline.</p>
+      </details>
+    </figure>
+  </div>
+
+  <div class="wide block">
+    <figure class="lanes" aria-labelledby="time-cap">
+      <div class="scroll fig-wide"><svg viewBox="0 0 760 172" role="img" aria-label="Timeline: installing with pip took under a minute. Get and run took under two and a half minutes, about two of them the download, then the start and a short check."><text class="tl-row" x="0" y="50">pip install</text><rect class="tl-gray" x="150" y="30" width="90.0" height="32" rx="3"/><text class="tl-note" x="248.0" y="51">under a minute</text><text class="tl-row" x="0" y="112">Get &amp; run</text><rect class="tl-orange" x="150" y="92" width="403.2" height="32" rx="3"/><text class="tl-in2" x="351.6" y="113">download, about 2 min</text><rect class="tl-blue" x="555.2" y="92" width="77.2" height="32" rx="3"/><text class="tl-in2" x="593.8" y="113">start, check</text><line class="tl-done" x1="632.4" y1="84" x2="632.4" y2="132"/><text class="tl-note" x="640.4" y="113">under 2.5 min</text><line class="c-grid" x1="150" y1="148" x2="690.0" y2="148"/><text class="c-text" x="150.0" y="166" text-anchor="start">0</text><text class="c-text" x="258.0" y="166" text-anchor="middle">0.5 min</text><text class="c-text" x="366.0" y="166" text-anchor="middle">1 min</text><text class="c-text" x="474.0" y="166" text-anchor="middle">1.5 min</text><text class="c-text" x="582.0" y="166" text-anchor="middle">2 min</text><text class="c-text" x="690.0" y="166" text-anchor="middle">2.5 min</text></svg></div>
+      <svg class="fig-narrow fit" viewBox="0 0 340 188" role="img" aria-label="Timeline: installing with pip took under a minute. Get and run took under two and a half minutes, about two of them the download, then the start and a short check."><text class="tl-row" x="0" y="14">pip install</text><rect class="tl-gray" x="0" y="22" width="50.0" height="28" rx="3"/><text class="tl-note" x="58.0" y="41">under a minute</text><text class="tl-row" x="0" y="74">Get &amp; run</text><rect class="tl-orange" x="0" y="82" width="224.0" height="28" rx="3"/><text class="tl-in2" x="112.0" y="101">download, about 2 min</text><rect class="tl-blue" x="226.0" y="82" width="42.0" height="28" rx="3"/><line class="tl-done" x1="268.0" y1="76" x2="268.0" y2="116"/><text class="tl-note" x="274.0" y="101">2.5</text><text class="c-text" x="226.0" y="130">start, check</text><line class="c-grid" x1="0" y1="150" x2="300.0" y2="150"/><text class="c-text" x="0.0" y="168" text-anchor="start">0</text><text class="c-text" x="120.0" y="168" text-anchor="middle">1 min</text><text class="c-text" x="240.0" y="168" text-anchor="middle">2 min</text></svg>
+      <figcaption id="time-cap"><b>Figure 2.</b> The first run on the desktop: installing took under a minute, and the model was ready under 2.5 minutes after <b>Get &amp; run</b> <a class="cite" href="#ref-1">[1]</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>So from an empty computer, a private model is answering in a few minutes, and the download time depends on your connection. Once the model was running, the first token of the answer came in about 0.1&nbsp;s. The time to the first token is how long you wait before the answer starts, and in a chat that is what feels fast or slow.</p>
+  </div>
+
+  <section class="col prose" aria-labelledby="h-where">
+    <h2 id="h-where">Finding and Using a Model</h2>
+    <p>LocalDeploy opens on its Home page, and the other pages are in the menu on the left (Discover, Library, Run, Chat, Benchmark, Clients, Settings, etc.). Three of them cover most of what you need.</p>
+  </section>
+
+  <div class="wide block">
+    <figure class="shot" aria-labelledby="pick-cap">
+      <img src="/media/localdeploy-pick-best-model.webp" width="565" height="144" loading="lazy" alt="The Pick the best model for me card on LocalDeploy's Home page, with the For menu (1) and the Pick the best model for me button (2) highlighted.">
+      <figcaption id="pick-cap"><b>Figure 3.</b> The <b>Pick the best model for me</b> card on the Home page.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>On the Home page, you first select what the model is for (1):</p>
+    <ul>
+      <li>a coding agent, chat, or vision (images, screenshots and documents),</li>
+      <li>long documents, or a fast helper for background tasks,</li>
+      <li>embeddings for search, rerank to reorder search results, or decision for routing and checks.</li>
+    </ul>
+    <p>Then <b>Pick the best model for me</b> (2) goes through the models you can download and the ones already on your disk, ranks the ones that fit your computer for that use, downloads the best one and starts it. The whole list of recommended models is on the Discover page, shown in Figure 4.</p>
+  </div>
+
+  <div class="wide block">
+    <figure class="shot" aria-labelledby="disc-cap">
+      <img src="/media/localdeploy-discover.webp" width="1152" height="460" loading="lazy" alt="LocalDeploy's Discover page, with the use-case tabs (1), the Get and run button of the first recommendation (2), and the search field and Search button (3) highlighted.">
+      <figcaption id="disc-cap"><b>Figure 4.</b> The Discover page on the desktop, for a coding agent.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>For a coding agent on the desktop, Discover recommends Qwen3.8&nbsp;27B first, which fits entirely in the 32&nbsp;GB of the RTX&nbsp;5090 and was measured at 184 tokens/s on this computer, and Qwen3.6&nbsp;35B-A3B second. The tabs (1) switch between the uses listed above. Each recommendation shows the quantized version, the GPU memory and RAM it needs and the speed to expect, and <b>Get &amp; run</b> (2) downloads and starts it. The search (3) finds any other model by name on Hugging Face, the Ollama library, LM Studio's picks and ModelScope.</p>
+  </div>
+
+  <div class="wide block">
+    <figure class="shot" aria-labelledby="addr-cap">
+      <img src="/media/localdeploy-addresses.webp" width="377" height="232" loading="lazy" alt="The Addresses card on LocalDeploy's Clients page, with the OpenAI-compatible address and its Copy button (1) and the Test connection button (2) highlighted.">
+      <figcaption id="addr-cap"><b>Figure 5.</b> The Addresses card on the Clients page.</figcaption>
+    </figure>
+  </div>
+
+  <div class="col prose">
+    <p>A running model is served by LocalDeploy on your own computer, at these addresses, for apps that use the OpenAI, Anthropic or Ollama API. You can copy the address (1) into your app together with a model name, such as <code>local/chat</code>, and the app uses the local model the way it would use a cloud API. <b>Test connection</b> (2) sends a short greeting to the selected name and shows the model's reply, so you can check that it works before setting up the app. For example, in Python with the OpenAI package (<code>pip install openai</code>):</p>
+  </div>
+
+  <div class="col block">
+    <pre class="code"><code>from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="not-needed")
+reply = client.chat.completions.create(
+    model="local/chat",
+    messages=[{"role": "user", "content": "Hello"}],
+)
+print(reply.choices[0].message.content)</code></pre>
+  </div>
+
+  <div class="col block">
+    <p class="callout"><b>Try it.</b> LocalDeploy is free and open source (MIT) on <a href="https://github.com/oney-erge/LocalDeploy">GitHub</a>. On Windows without Python, download the ZIP from GitHub and run <code>run.bat</code>. If something does not work, please open an issue there. Hope it helps.</p>
+  </div>
+
+  <section class="col prose refs-section" aria-labelledby="h-refs">
+    <h2 id="h-refs">References</h2>
+    <ol class="refs">
+      <li id="ref-1"><span>O. Erge, <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a>; the first run is reported in <a href="https://github.com/oney-erge/LocalDeploy/pull/137">pull request 137</a>.</span></li>
+      <li id="ref-2"><span>Qwen team, Qwen3.5&nbsp;0.8B, as the <a href="https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF">Q4_K_M GGUF file from Unsloth</a>, Hugging Face.</span></li>
+      <li id="ref-3"><span><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, ggml-org.</span></li>
+      <li id="ref-4"><span>O. Erge. 2026. “<a href="https://doi.org/10.5281/zenodo.23322525">Schedule-Aware Exact Weight Placement for Large Language Models with Limited GPU Memory</a>.” Preprint, Zenodo. doi:10.5281/zenodo.23322525.</span></li>
+    </ol>
+  </section>
+</article>

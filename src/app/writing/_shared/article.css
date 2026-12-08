@@ -215,6 +215,8 @@
 .post .c-grid { stroke: var(--p-line); stroke-width: 1; }
 .post .c-text { fill: var(--p-muted); font-family: var(--p-mono); font-size: 11px; }
 .post .c-label { fill: var(--p-ink); font-family: var(--p-sans); font-size: 12px; font-weight: 600; }
+.post .rows-dec, .post .c-label.rows-dec { fill: var(--p-layer); }
+.post .rows-llm, .post .c-label.rows-llm { fill: var(--p-vocab); }
 .post .c-cap { stroke: var(--p-ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .post .c-area { fill: var(--p-kv); fill-opacity: 0.12; }
 .post .c-line { stroke: var(--p-kv); stroke-width: 2.5; stroke-linecap: round; }
@@ -352,6 +354,11 @@
 .post .place-bar .seg { display: grid; min-width: 0; padding: 0 0.5rem; overflow: hidden; place-items: center; color: #fff; border-radius: 0.3rem; font-size: 0.78rem; font-weight: 650; white-space: nowrap; }
 .post .place-bar .rest { background: repeating-linear-gradient(90deg, var(--p-layer) 0 9px, color-mix(in srgb, var(--p-layer) 70%, #fff) 9px 10px); }
 .post .place-bar .head { background: var(--p-vocab); }
+.post figure.shot { margin: 0; }
+.post figure.shot img { display: block; max-width: 100%; height: auto; margin-inline: auto; border: 1px solid var(--p-line); border-radius: 0.8rem; }
+.post .place-bar .kv { background: var(--p-kv); }
+.post .place-bar .sys { background: var(--p-sys); }
+.post .place-bar .free { background: var(--p-surface-muted); color: var(--p-ink); box-shadow: inset 0 0 0 1px var(--p-line-strong); }
 
 /* Video with transcript */
 .post .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: 0.8rem; }
