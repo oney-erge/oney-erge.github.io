@@ -1,24 +1,24 @@
 <article class="post" id="post-root">
   <header class="col hero">
     <h1>Routing Agent Messages with a Local Decision Model</h1>
-    <p class="deck">My agent waited about 15&nbsp;s for an 8B LLM to classify every message. I tested local decision models for the job. The best fit, d3-lite, does it in half a second on the CPU, just as accurately.</p>
+    <p class="deck">My agent waited about 15&nbsp;s for an 8B LLM to classify every message, so I tested 11 local decision models for the job. The best fit, d3-lite, does it in half a second on the CPU and just as accurately.</p>
     <div class="byline"><span>Oney Erge</span><time datetime="2026-10-29">October 29, 2026</time><span>3 min read</span></div>
   </header>
 
   <div class="col prose">
-    <p>I built <a href="https://github.com/oney-erge/YBM">YBM</a>, an agent that runs on my laptop and does things on my computer when I message it on Telegram. Before it acts, it has to classify each message: is it chat, a question about its own progress, or a task, and which of its tools does the task need? There are 15 such routes.</p>
-    <p>An 8B LLM made that call, and it was slow: about 15&nbsp;s per message before YBM could even start the work, on a GPU it shares with the model doing that work.</p>
+    <p>I built <a href="https://github.com/oney-erge/YBM">YBM</a>, an agent that runs on my laptop and does things on my computer when I message it on Telegram. Before it acts, every message has to be classified into one of 15 routes. The route says whether the message is chat, a question about its own progress or a task, and which of its tools the task needs (files, browser, reminders, etc.).</p>
+    <p>This call was made by an 8B LLM, and it was slow. It took about 15&nbsp;s for every message before YBM could even start the work, on a GPU it shares with model doing that work.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-why">
     <h2 id="h-why">Why a decision model</h2>
-    <p>A <strong>decision model</strong> is built for this kind of question. It reads a text and a list of options and returns a probability for each option in one pass, without writing any text, so it is fast <a class="cite" href="#ref-1">[1]</a>.</p>
-    <p>I wanted one that runs on my own machine rather than in the cloud, so I served each candidate with <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a>, my local model server, through llama.cpp <a class="cite" href="#ref-2">[2]</a>. I tested 11 open models, from 0.14B to 4.5B parameters, against the LLM YBM was using. I am sharing the results in case they help someone with the same problem.</p>
+    <p>A <strong>decision model</strong> is built for this kind of question: it reads a text and a list of options and returns a probability for every option in one pass, without writing any text, which makes it fast <a class="cite" href="#ref-1">[1]</a>.</p>
+    <p>I wanted one that runs on my own machine rather than in the cloud, so every candidate was served with <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a>, my local model server, through llama.cpp <a class="cite" href="#ref-2">[2]</a>. In total, 11 open models from 0.14B to 4.5B parameters were tested against the LLM that YBM was using. I am sharing the results in case they help someone with the same problem.</p>
   </section>
 
   <section class="col prose" aria-labelledby="h-test">
     <h2 id="h-test">The test</h2>
-    <p>Each test is one message and one question. For example:</p>
+    <p>Every test is one message and one question, for example:</p>
   </section>
 
   <div class="col block">
@@ -30,7 +30,7 @@
   </div>
 
   <div class="col prose">
-    <p>I wrote 98 messages like this, covering all 15 routes, and counted how many each model routed correctly. Everything ran on one laptop: a Ryzen 9 5900HS with 8 CPU threads in use, and an RTX 3080 Laptop GPU with 8&nbsp;GB. The models were quantized to 4 or 8 bits per weight (Q4_K_M or Q8_0), which makes them smaller and faster.</p>
+    <p>I wrote 98 messages like this, covering all 15 routes, and counted how many of them each model routed correctly. Everything ran on my laptop (Ryzen 9 5900HS with 8 CPU threads in use and an RTX 3080 Laptop GPU with 8&nbsp;GB). The models were quantized to 4 or 8 bits per weight (Q4_K_M or Q8_0), which makes them smaller and faster.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-results">
@@ -73,9 +73,11 @@
   </div>
 
   <section class="col prose" aria-labelledby="h-point">
-    <h2 id="h-point">The point</h2>
-    <p>d3-lite from vLLM Semantic Router routes a message in half a second on the CPU, as accurately as the 8B LLM, and leaves the GPU to the LLM. YBM now asks it first and passes a message to the LLM only when d3-lite is less than 90% sure. In my tests that handled about half the messages without the LLM and lost no accuracy. With a spare GPU, d3-mini is the most accurate at 0.17&nbsp;s.</p>
-    <p><a href="https://github.com/oney-erge/LocalDeploy/tree/main/benchmarks/decision-routing">Next: the 98 messages, every result, and how to rerun the test.</a></p>
+    <h2 id="h-point">What YBM uses now</h2>
+    <p>The results show that a larger decision model is not always a more accurate one. The 0.85B d3-lite was right on 93% of the messages, more than the 3.1B d1-3B (83%) and the 4B lev (91%), while the two smallest models (0.42B and 0.14B) were right on only 28% and 8% of them.</p>
+    <p>d3-lite from vLLM Semantic Router routes a message in half a second on the CPU, as accurately as the 8B LLM, and leaves the GPU to the LLM. Therefore, YBM now asks it first and passes a message to the LLM only when d3-lite is less than 90% sure. In my tests, this handled about half of the messages without the LLM and lost no accuracy. If a spare GPU is available, d3-mini is the most accurate option at 0.17&nbsp;s per message.</p>
+    <p>Note that the 98 messages were written by me for the 15 routes of YBM, so the accuracy may be different for other routes or for messages written by other people.</p>
+    <p>The 98 messages, every result and the steps to rerun the test are in the LocalDeploy repository <a class="cite" href="#ref-5">[5]</a>. Hope it helps.</p>
   </section>
 
   <section class="col prose refs-section" aria-labelledby="h-refs">

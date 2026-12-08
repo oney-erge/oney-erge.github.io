@@ -6,11 +6,6 @@ export type WritingSeries = {
   /** Name used with the part number in navigation. */
   itemLabel: string;
   description: string;
-  /** Short narrated video, linked from the home page. */
-  trailer?: {
-    src: string;
-    title: string;
-  };
 };
 
 export type WritingPost = {
@@ -51,7 +46,7 @@ export type WritingPost = {
 };
 
 export const WRITING_DESCRIPTION =
-  "Articles by Oney Erge on running AI models on personal computers: a timed first run, the effect of llama.cpp settings on speed, very large models on one PC, GPU memory budgets, streamed inference, weight placement and speculative decoding.";
+  "Articles by Oney Erge on running AI models on personal computers: private deployment with LocalDeploy, inference engines and decision models, a 177B mixture-of-experts model on one GPU, GPU memory budgets, streamed inference, weight placement and speculative decoding.";
 
 export const writingSeries: WritingSeries[] = [
   {
@@ -60,11 +55,7 @@ export const writingSeries: WritingSeries[] = [
     collectionLabel: "Local AI",
     itemLabel: "Article",
     description:
-      "Three measured articles on local AI with LocalDeploy: a timed first run, the effect of three llama.cpp settings on speed, and a 177B model on a single gaming PC.",
-    trailer: {
-      src: "/media/localdeploy-first-model.mp4",
-      title: "Video guide · 1 min",
-    },
+      "Three articles on local AI with LocalDeploy: deploying a private model, inference engines and decision models, and a 177B mixture-of-experts model on one GPU.",
   },
   {
     id: "small-gpus",
@@ -73,10 +64,6 @@ export const writingSeries: WritingSeries[] = [
     itemLabel: "Article",
     description:
       "Four articles on fitting a model, reserving context memory, moving weights, and choosing their placement.",
-    trailer: {
-      src: "/media/h65-explainer-3min.mp4",
-      title: "Video overview · 3 min",
-    },
   },
   {
     id: "speculative-decoding",
@@ -200,14 +187,14 @@ const allPosts: WritingPost[] = [
     slug: "speculative-decoding-streamed-inference",
     href: "/writing/speculative-decoding-streamed-inference/",
     title: "How Speculative Decoding Speeds Up Inference",
-    hook: "A small draft model proposes tokens before the large model verifies them. Qwen3-14B fell from 17.4 to 9.2 seconds per token on an 8 GB GPU.",
+    hook: "A small draft model guesses the next tokens and the large model checks them in one pass, with the same output. On my laptop with an 8 GB GPU, it made streamed Qwen3-14B almost twice as fast.",
     description:
       "How speculative decoding reduces target-model passes, measured with Qwen3-14B on an 8 GB laptop GPU.",
     seriesId: "speculative-decoding",
     part: 1,
     status: "published",
     datePublished: "2026-10-14T19:00:00-05:00",
-    dateModified: "2026-10-22T12:04:43-05:00",
+    dateModified: "2026-12-08T16:00:00-06:00",
     dateLabel: "October 14, 2026",
     readingTime: "6 min read",
     tags: ["Speculative decoding", "LLM inference", "Streaming"],
@@ -221,15 +208,15 @@ const allPosts: WritingPost[] = [
   {
     slug: "speculative-decoding-variants",
     href: "/writing/speculative-decoding-variants/",
-    title: "Speculative Decoding: Draft Models, Draft Length, and Trees",
-    hook: "Draft source, proposed length, and verification shape determine speculative-decoding efficiency. This article compares the main choices and small laptop tests.",
+    title: "Speculative Decoding: Draft Models, Draft Length and Trees",
+    hook: "Speculative decoding has many variants, which differ in where the draft comes from, how many tokens it proposes and whether it is checked as a chain or a tree. I compare the main ones with my laptop tests.",
     description:
       "How draft source, draft length, and tree verification affect speculative decoding for streamed models.",
     seriesId: "speculative-decoding",
     part: 2,
     status: "published",
     datePublished: "2026-10-14T19:00:00-05:00",
-    dateModified: "2026-10-22T12:04:43-05:00",
+    dateModified: "2026-12-08T16:00:00-06:00",
     dateLabel: "October 14, 2026",
     readingTime: "4 min read",
     tags: ["Speculative decoding", "Self-speculation", "Token trees"],
@@ -252,7 +239,7 @@ const allPosts: WritingPost[] = [
     part: 1,
     status: "published",
     datePublished: "2026-10-29T18:00:00-05:00",
-    dateModified: "2026-10-29T18:00:00-05:00",
+    dateModified: "2026-12-08T16:00:00-06:00",
     dateLabel: "October 29, 2026",
     readingTime: "3 min read",
     tags: ["Decision models", "LLM agents", "llama.cpp"],
@@ -307,7 +294,7 @@ const allPosts: WritingPost[] = [
     part: 2,
     status: "published",
     datePublished: "2026-12-08T12:00:00-06:00",
-    dateModified: "2026-12-08T12:00:00-06:00",
+    dateModified: "2026-12-08T15:00:00-06:00",
     dateLabel: "December 8, 2026",
     readingTime: "8 min read",
     tags: ["Inference engines", "llama.cpp", "LocalDeploy"],

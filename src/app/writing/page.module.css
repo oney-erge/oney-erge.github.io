@@ -71,8 +71,7 @@
 }
 
 .hero {
-  padding: clamp(2.5rem, 5vw, 3.5rem) 0 2rem;
-  border-bottom: 1px solid var(--line);
+  padding: clamp(2.5rem, 5vw, 3.5rem) 0 0;
 }
 
 .hero h1 {
@@ -80,14 +79,6 @@
   font-weight: 640;
   line-height: 0.98;
   letter-spacing: -0.05em;
-}
-
-.sectionHeader > p {
-  color: var(--muted);
-  font-size: 0.74rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .heroIntro {
@@ -98,115 +89,21 @@
   text-wrap: pretty;
 }
 
-.archive {
-  padding: 2.5rem 0;
-}
-
-.archive + .archive {
-  padding-top: 0;
-}
-
-.sectionHeader {
+.heroMeta {
   display: flex;
-  gap: 2rem;
-  align-items: end;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-}
-
-.sectionHeader h2 {
-  font-size: clamp(1.35rem, 3vw, 1.65rem);
-  font-weight: 650;
-  line-height: 1;
-  letter-spacing: -0.045em;
-}
-
-.sectionHeader > p {
-  color: var(--faint);
-}
-
-.archiveList {
-  border-top: 1px solid var(--line);
-  list-style: none;
-}
-
-.archiveList > li {
-  border-bottom: 1px solid var(--line);
-}
-
-.archiveList a {
-  display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr) 1.25rem;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   align-items: center;
-  padding: 1.1rem 0.5rem;
-  border-radius: 0.4rem;
-  transition: background 180ms ease, box-shadow 180ms ease;
-}
-
-.archiveList a:hover,
-.archiveList a:focus-visible {
-  background: var(--surface);
-  box-shadow: inset 3px 0 var(--accent);
-}
-
-.archiveNumber {
-  grid-column: 1;
-  grid-row: 1;
-  color: var(--accent);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.85rem;
-  font-weight: 620;
-  letter-spacing: -0.05em;
-  line-height: 1;
-}
-
-.archiveCopy {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.archiveCopy h3 {
-  max-width: 38rem;
-  font-size: 1.15rem;
-  font-weight: 640;
-  line-height: 1.4;
-  letter-spacing: -0.02em;
-}
-
-.archiveMeta {
-  margin-top: 0.3rem;
+  margin-top: 0.9rem;
   color: var(--faint);
-  font-size: 0.72rem;
-  font-weight: 670;
-  letter-spacing: 0.055em;
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.archiveArrow {
-  grid-column: 3;
-  grid-row: 1;
-  display: grid;
-  width: 1.25rem;
-  height: 1.25rem;
-  place-items: center;
-  color: var(--ink);
-  transition: color 180ms ease, background 180ms ease;
-}
-
-.archiveArrow svg {
-  width: 0.9rem;
-  height: 0.9rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.45;
-}
-
-.archiveList a:hover .archiveArrow,
-.archiveList a:focus-visible .archiveArrow {
-  color: var(--accent);
+.archive {
+  padding: 1.6rem 0 2.5rem;
 }
 
 .footer {
@@ -244,31 +141,5 @@
 
   .hero h1 {
     font-size: 2.2rem;
-  }
-
-  .sectionHeader {
-    gap: 1rem;
-    align-items: center;
-  }
-
-  .archiveList a {
-    grid-template-columns: 1.25rem minmax(0, 1fr) 1rem;
-    gap: 0.8rem;
-    padding: 1rem 0.25rem;
-  }
-
-  .archiveNumber {
-    font-size: 0.85rem;
-  }
-
-  .archiveCopy h3 {
-    font-size: 1.05rem;
-  }
-
-  .archiveArrow {
-    grid-column: 3;
-    grid-row: 1;
-    width: 1rem;
-    height: 1rem;
   }
 }

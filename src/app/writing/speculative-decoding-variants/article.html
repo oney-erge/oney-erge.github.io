@@ -1,46 +1,46 @@
 <article class="post" id="post-root">
   <header class="col hero">
-    <h1>Speculative Decoding: Draft Models, Draft Length, and Trees</h1>
-    <p class="deck">Draft source, proposed length, and verification shape determine the trade-off between speed, GPU memory, and training. This article compares the main choices and reports small laptop tests.</p>
+    <h1>Speculative Decoding: Draft Models, Draft Length and Trees</h1>
+    <p class="deck">Speculative decoding has many variants, which differ in where the draft comes from, how many tokens it proposes and whether it is checked as a chain or a tree. I compare the main ones and report what my laptop tests showed for streamed Qwen3-14B.</p>
     <div class="byline"><span>Oney Erge</span><time datetime="2026-10-14">October 14, 2026</time><span>4 min read</span></div>
   </header>
 
   <div class="col prose">
-    <p>Every variant lets the target model check the draft. With greedy decoding, the practical differences are speed, memory, and training cost.</p>
+    <p>A small draft model made streamed Qwen3-14B almost twice as fast on my laptop (<a href="/writing/speculative-decoding-streamed-inference/">How Speculative Decoding Speeds Up Inference</a>), but many other ways to draft have been proposed <a class="cite" href="#ref-7">[7]</a>. In every variant the target model still checks the draft, so with greedy decoding the output stays the same, and the variants differ in speed, GPU memory and training. I wanted to know which one suits streamed inference best, and I tested the ones that need no training on my laptop.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-source">
     <h2 id="h-source">Where the draft comes from</h2>
     <h3>A separate draft model</h3>
-    <p>A separate small model is the original form <a class="cite" href="#ref-1">[1]</a>. It needs no training, but must share the target model's tokenizer and uses about 1.3&nbsp;GB of GPU memory in my laptop experiment.</p>
+    <p>A separate small model is the original form of speculative decoding <a class="cite" href="#ref-1">[1]</a>. It needs no training, but it must use the same tokenizer as the target model (e.g. Qwen3-0.6B for Qwen3-14B), and in my laptop runs it took about 1.3&nbsp;GB of GPU memory.</p>
 
     <h3>The target model's own layers</h3>
-    <p><strong>Self-speculation</strong> drafts with some target-model layers, so no second model is stored. Draft &amp; Verify skips selected layers without training; LayerSkip trains the model so early layers can predict the next token <a class="cite" href="#ref-2">[2]</a>.</p>
-    <p>In one short Qwen3-14B test, untrained drafts from the first 4 or 8 of 40 layers had no accepted tokens <a class="cite" href="#ref-8">[8]</a>. That result applies to this configuration; it does not test trained early exit.</p>
+    <p><strong>Self-speculation</strong> drafts with some of the target model's own layers, so no second model has to be stored. Draft &amp; Verify skips selected layers without any training, while LayerSkip trains the model so that its early layers can predict the next token <a class="cite" href="#ref-2">[2]</a>.</p>
+    <p>In a short test with Qwen3-14B, untrained drafts from the first 4 or 8 of its 40 layers had no accepted tokens at all <a class="cite" href="#ref-8">[8]</a>, which means this simple form saved no passes. Note that this applies to this configuration only and does not test a model trained for early exit, such as LayerSkip.</p>
 
     <h3>Extra prediction heads</h3>
-    <p>Medusa adds trained output heads. EAGLE trains an extra layer to predict the next internal representation <a class="cite" href="#ref-3">[3]</a>. Both avoid a separate draft model but require training for each model.</p>
+    <p>In Medusa, a few trained output heads are added to the target model, and in EAGLE an extra layer is trained to predict the model's next internal representation <a class="cite" href="#ref-3">[3]</a>. Both avoid a separate draft model, but the heads or the layer have to be trained for every target model.</p>
 
     <h3>Text already in the prompt</h3>
-    <p>Prompt lookup decoding proposes text that already followed the same phrase in the input; it suits repeated input such as summaries or code edits. Lookahead decoding generates and checks short target-model candidates in parallel <a class="cite" href="#ref-4">[4]</a>.</p>
+    <p>Prompt lookup decoding proposes the text that followed the same phrase earlier in the input, which suits the tasks that repeat the input, such as summaries, code edits, etc. Lookahead decoding lets the target model itself generate short candidates and check them in parallel <a class="cite" href="#ref-4">[4]</a>.</p>
   </section>
 
   <section class="col prose" aria-labelledby="h-length">
     <h2 id="h-length">How many tokens to draft</h2>
-    <p>Fixed speculation drafts the same 8 tokens in every round. Adaptive methods stop when a rejection appears likely; SpecDec++ and DISCO report modest gains over fixed length <a class="cite" href="#ref-5">[5]</a>.</p>
-    <p>For streamed inference, the trade-off differs: a wasted draft token costs milliseconds, while a target-model pass costs about 20&nbsp;s. Stopping early can save little while giving up tokens that the pass could have checked.</p>
-    <p>My measurements agree. I tested three adaptive policies on Qwen3-14B against a fixed draft length <a class="cite" href="#ref-8">[8]</a>:</p>
+    <p>Fixed speculation drafts the same number of tokens in every round (8 in Afterimage), while adaptive methods stop drafting when a rejection looks likely. Modest gains over a fixed length are reported for SpecDec++ and DISCO <a class="cite" href="#ref-5">[5]</a>.</p>
+    <p>For streamed inference, the trade-off is different, since a wasted draft token costs milliseconds while a pass of the target model costs about 20&nbsp;s. Stopping early therefore saves little and gives up tokens that the same pass could have checked at almost no extra cost.</p>
+    <p>I tested three adaptive policies on Qwen3-14B against the fixed draft length, and the results agree with this <a class="cite" href="#ref-8">[8]</a>:</p>
     <ol class="procedure">
-      <li><span>Policy 1</span><span class="stepbody">A learning policy that adjusts k after each round cut k to 1 after a few rejections and was slower than the fixed draft: 7.7 against 7.2&nbsp;s per token, on one prompt with 16 sampled tokens.</span></li>
-      <li><span>Policy 2</span><span class="stepbody">A threshold policy tied with the fixed draft, within the run-to-run noise of the same test.</span></li>
-      <li><span>Policy 3</span><span class="stepbody">A stopping policy that weighs rejection risk against drafting cost was slower on the four prompts: 9.8 against 9.2&nbsp;s per token.</span></li>
+      <li><span>Policy 1</span><span class="stepbody">A learning policy that adjusts k after every round cut k to 1 after a few rejections, and it was slower than the fixed draft (7.7 against 7.2&nbsp;s per token, on one prompt with 16 sampled tokens).</span></li>
+      <li><span>Policy 2</span><span class="stepbody">A threshold policy tied with the fixed draft, i.e. the difference was within the run-to-run noise of the same test.</span></li>
+      <li><span>Policy 3</span><span class="stepbody">A stopping policy that weighs the risk of a rejection against the cost of drafting was slower on the four prompts (9.8 against 9.2&nbsp;s per token).</span></li>
     </ol>
-    <p>In these small streamed Qwen3-14B tests, adaptive length did not beat the fixed 8-token draft. That does not establish the result for other models or workloads.</p>
+    <p>Therefore, an adaptive length did not beat the fixed 8-token draft in these streamed tests with Qwen3-14B, which is what the cost of a target pass suggests. The tests are small, so the result may not hold for other models or workloads.</p>
   </section>
 
   <section class="col prose" aria-labelledby="h-tree">
     <h2 id="h-tree">One guess or a tree of guesses</h2>
-    <p>A chain of draft tokens has one weak point: a single wrong token discards everything after it. A <strong>tree draft</strong> keeps several alternatives at each position, and the target model checks the whole tree in one pass, with each token seeing only its own branch <a class="cite" href="#ref-6">[6]</a>. The longest branch the target model agrees with is kept. Figure 1 compares the two with a simple example.</p>
+    <p>In a chain of draft tokens, a single wrong token discards everything after it. A <strong>tree draft</strong> keeps several alternatives at every position instead. The whole tree is checked by the target model in one pass (every token sees only its own branch), and the longest branch it agrees with is kept <a class="cite" href="#ref-6">[6]</a>. Figure 1 compares the two with a simple example.</p>
   </section>
 
   <div class="wide block">
@@ -83,12 +83,12 @@
   </div>
 
   <div class="col prose">
-    <p>SpecInfer introduced tree checking for serving LLMs, and Medusa and EAGLE also check trees <a class="cite" href="#ref-6">[6]</a>. When a pass is dominated by loading weights, checking a larger set of candidates can add little relative to the loading cost. SpecExec applies this to models offloaded to RAM and reports up to 20 accepted tokens per pass <a class="cite" href="#ref-6">[6]</a>.</p>
+    <p>In the figure, the chain loses its whole draft at the first wrong token, while the tree still keeps a branch, so the same pass adds more tokens. SpecInfer introduced tree checking for serving LLMs, and Medusa and EAGLE also check trees <a class="cite" href="#ref-6">[6]</a>. When most of the time of a pass goes to loading the weights, as in streamed inference, checking a larger set of candidates adds little to that time. SpecExec uses this for models offloaded to RAM, a setting close to mine, and reports up to 20 accepted tokens per pass <a class="cite" href="#ref-6">[6]</a>.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-side">
     <h2 id="h-side">The variants side by side</h2>
-    <p>Table 1 places the variants above by their draft source, the training they need, and the extra memory they use. A survey by Xia et al. compares many more <a class="cite" href="#ref-7">[7]</a>.</p>
+    <p>Table 1 summarizes the variants above in terms of their draft source, the training they need and the extra memory they use; a survey by Xia et al. compares many more <a class="cite" href="#ref-7">[7]</a>.</p>
   </section>
 
   <div class="table-block block">
@@ -112,8 +112,8 @@
 
   <section class="col prose" aria-labelledby="h-conc">
     <h2 id="h-conc">What the tests show</h2>
-    <p>For this streamed Qwen3-14B workload, the separate draft model with a fixed 8-token draft was the best option I tested. Untrained self-speculation had no accepted drafts, and the adaptive policies did not improve on the fixed length.</p>
-    <p>Tree drafts are a useful next experiment because one slow pass can check several alternatives. I have not measured trees locally; that discussion is literature context, not a laptop result.</p>
+    <p>For streamed Qwen3-14B on my laptop, the separate draft model with a fixed 8-token draft was the best option I tested. Untrained self-speculation had no accepted drafts, and the adaptive policies did not improve on the fixed length. It also needs no training and costs only about 1.3&nbsp;GB of GPU memory, which makes it a good first choice for a streamed model.</p>
+    <p>Tree drafts are a useful next experiment, because one slow pass can check several alternatives. Note that I have not measured trees on my laptop yet, so the part about trees comes from the papers only.</p>
   </section>
 
   <section class="col prose refs-section" aria-labelledby="h-refs">

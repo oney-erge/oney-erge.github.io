@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FEED_ALTERNATES, FEED_PATH, SITE, SITE_YEAR } from "@/data/site";
-import { WRITING_DESCRIPTION as DESCRIPTION, getSeriesParts, shareImagePath, writingPosts, writingSeries } from "@/data/writing";
+import { FEED_ALTERNATES, SITE, SITE_YEAR } from "@/data/site";
+import { RssLink } from "@/components/rss-link";
+import { WritingByMonth } from "@/components/writing-timeline";
+import { WRITING_DESCRIPTION as DESCRIPTION, shareImagePath, writingPosts } from "@/data/writing";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -70,45 +72,18 @@ export default function WritingPage() {
       <main className={styles.page}>
         <header className={styles.hero}>
           <h1>Writing</h1>
-          <p className={styles.heroIntro}>Notes on running AI models on personal computers, often with limited GPU memory.</p>
+          <p className={styles.heroIntro}>Here are some short blogs I wrote on the topics I am interested in.</p>
+          <div className={styles.heroMeta}><span>{writingPosts.length} articles, newest first</span><RssLink /></div>
         </header>
 
-        <div id="all-writing">
-          {writingSeries.map((series) => {
-            const parts = getSeriesParts(series.id).filter((post) => post.status === "published");
-            if (parts.length === 0) return null;
-            const headingId = `${series.id}-heading`;
-            return (
-              <section className={styles.archive} id={`series-${series.id}`} key={series.id} aria-labelledby={headingId}>
-                <header className={styles.sectionHeader}>
-                  <h2 id={headingId}>{series.collectionLabel}</h2>
-                  <p>{parts.length} {parts.length === 1 ? "article" : "articles"}</p>
-                </header>
-                <ol className={styles.archiveList}>
-                  {parts.map((post) => (
-                    <li key={post.slug}>
-                      <Link href={post.href} aria-label={`Read ${series.itemLabel.toLowerCase()} ${post.part}: ${post.title}`}>
-                        <span className={styles.archiveNumber}>{post.part}</span>
-                        <div className={styles.archiveCopy}>
-                          <h3>{post.title}</h3>
-                          <p className={styles.archiveMeta}>{post.readingTime}</p>
-                        </div>
-                        <span className={styles.archiveArrow} aria-hidden="true">
-                          <svg viewBox="0 0 16 16"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" /></svg>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            );
-          })}
+        <div className={styles.archive} id="all-writing">
+          <WritingByMonth posts={writingPosts} showHook monthHeading="h2" />
         </div>
       </main>
 
       <footer className={styles.footer}>
         <Link className={styles.brand} href="/">Oney Erge</Link>
-        <p><a href={FEED_PATH}>RSS</a> · © {SITE_YEAR} Oney Erge</p>
+        <p>© {SITE_YEAR} Oney Erge</p>
       </footer>
     </>
   );
