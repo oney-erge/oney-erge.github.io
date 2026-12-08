@@ -6,11 +6,6 @@ export type WritingSeries = {
   /** Name used with the part number in navigation. */
   itemLabel: string;
   description: string;
-  /** Short narrated video, linked from the home page. */
-  trailer?: {
-    src: string;
-    title: string;
-  };
 };
 
 export type WritingPost = {
@@ -51,7 +46,7 @@ export type WritingPost = {
 };
 
 export const WRITING_DESCRIPTION =
-  "Articles by Oney Erge on running AI models on personal computers: a timed first run, the effect of llama.cpp settings on speed, very large models on one PC, GPU memory budgets, streamed inference, weight placement and speculative decoding.";
+  "Articles by Oney Erge on running AI models on personal computers: private deployment with LocalDeploy, inference engines and decision models, a 177B mixture-of-experts model on one GPU, GPU memory budgets, streamed inference, weight placement and speculative decoding.";
 
 export const writingSeries: WritingSeries[] = [
   {
@@ -60,11 +55,7 @@ export const writingSeries: WritingSeries[] = [
     collectionLabel: "Local AI",
     itemLabel: "Article",
     description:
-      "Three measured articles on local AI with LocalDeploy: a timed first run, the effect of three llama.cpp settings on speed, and a 177B model on a single gaming PC.",
-    trailer: {
-      src: "/media/localdeploy-first-model.mp4",
-      title: "Video guide · 1 min",
-    },
+      "Three articles on local AI with LocalDeploy: deploying a private model, inference engines and decision models, and a 177B mixture-of-experts model on one GPU.",
   },
   {
     id: "small-gpus",
@@ -73,10 +64,6 @@ export const writingSeries: WritingSeries[] = [
     itemLabel: "Article",
     description:
       "Four articles on fitting a model, reserving context memory, moving weights, and choosing their placement.",
-    trailer: {
-      src: "/media/h65-explainer-3min.mp4",
-      title: "Video overview · 3 min",
-    },
   },
   {
     id: "speculative-decoding",
@@ -307,7 +294,7 @@ const allPosts: WritingPost[] = [
     part: 2,
     status: "published",
     datePublished: "2026-12-08T12:00:00-06:00",
-    dateModified: "2026-12-08T12:00:00-06:00",
+    dateModified: "2026-12-08T15:00:00-06:00",
     dateLabel: "December 8, 2026",
     readingTime: "8 min read",
     tags: ["Inference engines", "llama.cpp", "LocalDeploy"],

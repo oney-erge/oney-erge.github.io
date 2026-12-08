@@ -3,10 +3,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { HomepageSectionNav } from "@/components/homepage-section-nav";
 import { ProjectVisual } from "@/components/project-visual";
-import { WritingSeriesList } from "@/components/writing-series";
+import { WritingTimeline, newestFirst } from "@/components/writing-timeline";
 import { projects, type Project } from "@/data/projects";
 import { SITE_MODIFIED, SITE_PUBLISHED, SITE_YEAR } from "@/data/site";
-import { getSeriesParts, writingSeries } from "@/data/writing";
+import { writingPosts } from "@/data/writing";
 import styles from "./page.module.css";
 
 const GITHUB = "https://github.com/oney-erge";
@@ -389,18 +389,10 @@ export default function Home() {
         <section className={`${styles.section} ${styles.writing}`} id="writing" aria-labelledby="writing-heading">
           <header className={styles.sectionHeader}>
             <h2 id="writing-heading">Writing</h2>
-            <p>Notes on running AI models on personal computers: first runs, speed, memory use and local decision models.</p>
+            <p>Notes on running AI models on personal computers: private deployment, inference engines, GPU memory, speed and local decision models.</p>
           </header>
-          <div className={styles.writingColumns}>
-            {writingSeries.map((series) => (
-              <WritingSeriesList
-                key={series.id}
-                series={series}
-                parts={getSeriesParts(series.id)}
-              />
-            ))}
-          </div>
-          <Link className={styles.textLink} href="/writing/">All writing <Arrow /></Link>
+          <WritingTimeline posts={newestFirst(writingPosts).slice(0, 4)} />
+          <Link className={styles.textLink} href="/writing/">All {writingPosts.length} articles <Arrow /></Link>
         </section>
 
         <section className={`${styles.section} ${styles.experience}`} id="background" aria-labelledby="background-heading">
