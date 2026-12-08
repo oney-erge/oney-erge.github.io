@@ -1,128 +1,4 @@
-.list {
-  list-style: none;
-  border-top: 1px solid var(--line);
-}
-
-.list > li {
-  border-bottom: 1px solid var(--line);
-}
-
-.item {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) 1rem;
-  gap: 1.25rem;
-  align-items: start;
-  padding: 1.15rem 0.35rem;
-  border-radius: 0.4rem;
-  transition: background 160ms ease, box-shadow 160ms ease;
-}
-
-.item:hover,
-.item:focus-visible {
-  background: var(--surface);
-  box-shadow: inset 3px 0 var(--accent);
-}
-
-.date {
-  display: grid;
-  gap: 0.15rem;
-  padding-top: 0.2rem;
-  color: var(--faint);
-  font-size: var(--type-label);
-  font-weight: 680;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.05em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.date span:first-child {
-  color: var(--ink);
-}
-
-.copy {
-  min-width: 0;
-}
-
-.title {
-  font-size: 1.05rem;
-  font-weight: 620;
-  line-height: 1.4;
-  letter-spacing: -0.015em;
-  text-wrap: pretty;
-  transition: color 160ms ease;
-}
-
-.item:hover .title,
-.item:focus-visible .title {
-  color: var(--accent);
-}
-
-.hook {
-  display: -webkit-box;
-  margin-top: 0.3rem;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: var(--type-small);
-  line-height: 1.55;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-.meta {
-  margin-top: 0.45rem;
-  color: var(--faint);
-  font-size: var(--type-label);
-}
-
-.series {
-  color: var(--accent);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.nowrap {
-  white-space: nowrap;
-}
-
-.arrow {
-  display: grid;
-  padding-top: 0.3rem;
-  color: var(--faint);
-  place-items: center;
-}
-
-.arrow svg {
-  width: 0.9rem;
-  height: 0.9rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
-}
-
-.item:hover .arrow,
-.item:focus-visible .arrow {
-  color: var(--accent);
-}
-
-@media (max-width: 560px) {
-  .item {
-    grid-template-columns: 3.4rem minmax(0, 1fr);
-    gap: 0.9rem;
-    padding-inline: 0.2rem;
-  }
-
-  .arrow {
-    display: none;
-  }
-}
-
-/* Home page: every post on one numbered line, newest first, on a month timeline. */
+/* Every post on one numbered line, newest first, on a month timeline. */
 .byMonth {
   --label: 8.5rem;
   --rail: calc(var(--label) + 0.85rem);
@@ -182,6 +58,7 @@
   color: var(--ink-soft);
   font-size: 0.86rem;
   font-weight: 650;
+  letter-spacing: 0;
   line-height: 1.3;
   text-align: right;
   white-space: nowrap;
@@ -226,6 +103,19 @@
   text-align: right;
 }
 
+.rowCopy {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.rowHead {
+  display: flex;
+  min-width: 0;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
 .rowTitle {
   min-width: 0;
   overflow: hidden;
@@ -242,6 +132,24 @@
 .row:hover .rowTitle,
 .row:focus-visible .rowTitle {
   color: var(--accent);
+}
+
+.rowTime {
+  flex: none;
+  color: var(--faint);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.rowHook {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .tag {
@@ -261,6 +169,31 @@
 .tag[data-series="speculative-decoding"] { --tag: #8a5208; }
 .tag[data-series="decision-models"] { --tag: #6a3fb0; }
 
+/* The Writing page: longer rows with the summary, the tag at the top. */
+.detailed .row {
+  align-items: start;
+  padding-block: 0.8rem;
+}
+
+.detailed .rowNumber,
+.detailed .tag {
+  margin-top: 0.15rem;
+}
+
+.detailed .rowHead {
+  display: block;
+}
+
+.detailed .rowTitle {
+  display: inline;
+  font-size: 1.04rem;
+  white-space: normal;
+}
+
+.detailed .rowTime {
+  margin-left: 0.5rem;
+}
+
 @media (max-width: 640px) {
   .byMonth {
     --rail: 0.4rem;
@@ -272,8 +205,7 @@
     padding: 0.3rem 0 0.6rem 1.5rem;
   }
 
-  .month:first-child::before,
-  .month::after {
+  .month:first-child::before {
     top: 0.95rem;
   }
 
@@ -306,5 +238,9 @@
   .tag {
     grid-column: 2;
     justify-self: start;
+  }
+
+  .detailed .tag {
+    margin-top: 0;
   }
 }

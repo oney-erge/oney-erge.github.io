@@ -380,7 +380,7 @@ export default function Home() {
         <section className={`${styles.section} ${styles.workBreakout}`} id="work" aria-labelledby="work-heading">
           <header className={styles.sectionHeader}>
             <h2 id="work-heading">Projects</h2>
-            <p>These are some of the projects I work on in public, from local agents and full-precision inference on small GPUs to simulation environments where agents learn from physical outcomes. I hope they are useful to you in one way or another.</p>
+            <p>These are some of the projects I work on in public. I hope they are useful to you in one way or another.</p>
           </header>
           <ol className={styles.projectGrid}>{projects.map((project) => <ProjectCard key={project.repo} project={project} />)}</ol>
           <a className={styles.textLink} href={GITHUB} target="_blank" rel="noreferrer">More on GitHub <Arrow /></a>
@@ -389,7 +389,7 @@ export default function Home() {
         <section className={`${styles.section} ${styles.writing}`} id="writing" aria-labelledby="writing-heading">
           <header className={styles.sectionHeader}>
             <h2 id="writing-heading">Writing</h2>
-            <p>Notes on running AI models on personal computers: private deployment, inference engines, GPU memory, speed and local decision models.</p>
+            <p>Here are some short blogs I wrote on the topics I am interested in.</p>
           </header>
           <WritingByMonth posts={writingPosts} />
           <Link className={styles.textLink} href="/writing/">All articles, with summaries <Arrow /></Link>
