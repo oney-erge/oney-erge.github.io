@@ -13,7 +13,7 @@
       <li>No cost per request: once the model is downloaded, there is no token cost and no subscription.</li>
       <li>It works offline, and you have control: the model does not change unless you change it.</li>
     </ul>
-    <p>However, getting a model to run takes several decisions that need some experience. First, there are thousands of open models to choose from. Second, each model is published in many quantized versions (Q4_K_M, Q8_0, etc.), i.e. compressed copies with different sizes, speeds and quality, and one of them has to be picked. Third, that version has to fit your GPU memory and RAM, with room left for the conversation (how to estimate that is in <a href="/writing/llm-memory-requirements-consumer-gpu/">How to Run a 14B Model on an 8 GB GPU</a>). Fourth, an inference engine such as llama.cpp <a class="cite" href="#ref-3">[3]</a>, Ollama or vLLM has to be installed and started with settings that suit your hardware. Finally, every tool that should use the model (a chat app, a coding assistant, your own code) needs its address and its name.</p>
+    <p>However, getting a model to run takes several decisions that need some experience. First, there are thousands of open models to choose from. Second, each model is published in many quantized versions (Q4_K_M, Q8_0, etc.), i.e. compressed copies with different sizes, speeds and quality, and one of them has to be picked. Third, that version has to fit your GPU memory and RAM, with room left for the conversation (I explain how to estimate that in <a href="/writing/llm-memory-requirements-consumer-gpu/">How to Run a 14B Model on an 8 GB GPU</a>). Fourth, an inference engine such as llama.cpp <a class="cite" href="#ref-3">[3]</a>, Ollama or vLLM has to be installed and started with settings that suit your hardware. Finally, every tool that should use the model (a chat app, a coding assistant, your own code) needs its address and its name.</p>
     <p>I built <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a> for my own research <a class="cite" href="#ref-4">[4]</a>, where my code calls several local models through an API, and made it open source in case it is useful to someone out there. It reads the GPU, RAM and disk of the computer and makes these decisions.</p>
   </section>
 
@@ -37,7 +37,6 @@
 
   <div class="col prose">
     <p>LocalDeploy is connected to Hugging Face, the Ollama library, LM Studio's picks and ModelScope, so you can browse the models in its user interface (Figure 4), pick what you need (a coding agent, chat, images, long documents, etc.) and see which version fits your computer, the memory it needs and the speed to expect before anything is downloaded. Then you download and start the model with one click (<b>Get &amp; run</b>). After that, you can chat with it, compare two models side by side or benchmark them on your own questions, or only use its address from your tools. One of the ways I use it is the last one: my coding assistant and my research code reach their models through LocalDeploy, and I can move a name to another model without changing anything in them.</p>
-    <p>The engines are covered in <a href="/writing/inference-engines-local-ai-models/">Inference Engines for Local AI Models</a>, and a model that is much larger than the GPU in <a href="/writing/177b-moe-model-locally/">Running a 177B Mixture-of-Experts Model Locally</a>.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-pcs">
@@ -49,13 +48,12 @@
     <p class="tcap"><b>Table 1.</b> Hardware used in this series.</p>
     <div class="tablewrap">
       <table class="responsive-table">
-        <thead><tr><th scope="col">Part</th><th scope="col">Desktop</th><th scope="col">Laptop</th></tr></thead>
+        <thead><tr><th scope="col">Part</th><th scope="col">Desktop</th><th scope="col">Laptop (ASUS ROG Zephyrus G15, 2021)</th></tr></thead>
         <tbody>
           <tr><th scope="row">GPU</th><td data-label="Desktop">NVIDIA RTX&nbsp;5090, 32&nbsp;GB</td><td data-label="Laptop">NVIDIA RTX&nbsp;3080 Laptop GPU, 8&nbsp;GB</td></tr>
           <tr><th scope="row">CPU</th><td data-label="Desktop">AMD Ryzen&nbsp;9 9950X3D, 16 cores</td><td data-label="Laptop">AMD Ryzen&nbsp;9 5900HS, 8 cores</td></tr>
-          <tr><th scope="row">RAM</th><td data-label="Desktop">64&nbsp;GB DDR5</td><td data-label="Laptop">about 40&nbsp;GB</td></tr>
-          <tr><th scope="row">Storage</th><td data-label="Desktop">Samsung 9100 PRO, 4&nbsp;TB NVMe SSD</td><td data-label="Laptop">NVMe SSD</td></tr>
-          <tr><th scope="row">Operating system</th><td data-label="Desktop">Windows 11</td><td data-label="Laptop">Windows 10</td></tr>
+          <tr><th scope="row">RAM</th><td data-label="Desktop">64&nbsp;GB</td><td data-label="Laptop">40&nbsp;GB</td></tr>
+          <tr><th scope="row">Storage</th><td data-label="Desktop">4&nbsp;TB NVMe SSD</td><td data-label="Laptop">1&nbsp;TB NVMe SSD</td></tr>
         </tbody>
       </table>
     </div>
@@ -100,35 +98,63 @@
   </div>
 
   <div class="col prose">
-    <p>So from an empty computer to a private model answering takes a few minutes, and the download part depends on your connection. Once the model was running, the first token of the answer came in about 0.1&nbsp;s. The time to the first token is how long you wait before the answer starts, and in a chat that is what feels fast or slow.</p>
+    <p>So from an empty computer, a private model is answering in a few minutes, and the download time depends on your connection. Once the model was running, the first token of the answer came in about 0.1&nbsp;s. The time to the first token is how long you wait before the answer starts, and in a chat that is what feels fast or slow.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-where">
-    <h2 id="h-where">Where to Click</h2>
-    <p>After the first run, three places in LocalDeploy cover most of what you need. On a computer without a GPU, they work the same way with smaller models, and the answers come more slowly.</p>
+    <h2 id="h-where">Finding and Using a Model</h2>
+    <p>LocalDeploy opens on its Home page, and the other pages are in the menu on the left (Discover, Library, Run, Chat, Benchmark, Clients, Settings, etc.). Three of them cover most of what you need.</p>
   </section>
 
   <div class="wide block">
     <figure class="shot" aria-labelledby="pick-cap">
       <img src="/media/localdeploy-pick-best-model.webp" width="565" height="144" loading="lazy" alt="The Pick the best model for me card on LocalDeploy's Home page, with the For menu (1) and the Pick the best model for me button (2) highlighted.">
-      <figcaption id="pick-cap"><b>Figure 3.</b> Home. Choose what the model is for (1) and click <b>Pick the best model for me</b> (2): LocalDeploy ranks the models that fit this computer, downloads the best one and starts it.</figcaption>
+      <figcaption id="pick-cap"><b>Figure 3.</b> The <b>Pick the best model for me</b> card on the Home page.</figcaption>
     </figure>
+  </div>
+
+  <div class="col prose">
+    <p>On the Home page, you first select what the model is for (1):</p>
+    <ul>
+      <li>a coding agent, chat, or vision (images, screenshots and documents),</li>
+      <li>long documents, or a fast helper for background tasks,</li>
+      <li>embeddings for search, rerank to reorder search results, or decision for routing and checks.</li>
+    </ul>
+    <p>Then <b>Pick the best model for me</b> (2) goes through the models you can download and the ones already on your disk, ranks the ones that fit your computer for that use, downloads the best one and starts it. The whole list of recommended models is on the Discover page, shown in Figure 4.</p>
   </div>
 
   <div class="wide block">
     <figure class="shot" aria-labelledby="disc-cap">
-      <img src="/media/localdeploy-discover.webp" width="1152" height="460" loading="lazy" alt="LocalDeploy's Discover page, with the use-case tabs (1), a Get and run button (2), and the search field and Search button (3) highlighted.">
-      <figcaption id="disc-cap"><b>Figure 4.</b> Discover. Pick a use case (1) to see the models recommended for this computer, with the version, the memory and the speed of each, and start one with <b>Get &amp; run</b> (2); or search Hugging Face, the Ollama library, LM Studio's picks and ModelScope by name (3).</figcaption>
+      <img src="/media/localdeploy-discover.webp" width="1152" height="460" loading="lazy" alt="LocalDeploy's Discover page, with the use-case tabs (1), the Get and run button of the first recommendation (2), and the search field and Search button (3) highlighted.">
+      <figcaption id="disc-cap"><b>Figure 4.</b> The Discover page on the desktop, for a coding agent.</figcaption>
     </figure>
+  </div>
+
+  <div class="col prose">
+    <p>For a coding agent on the desktop, Discover recommends Qwen3.8&nbsp;27B first, which fits entirely in the 32&nbsp;GB of the RTX&nbsp;5090 and was measured at 184 tokens/s on this computer, and Qwen3.6&nbsp;35B-A3B second. The tabs (1) switch between the uses listed above. Each recommendation shows the quantized version, the GPU memory and RAM it needs and the speed to expect, and <b>Get &amp; run</b> (2) downloads and starts it. The search (3) finds any other model by name on Hugging Face, the Ollama library, LM Studio's picks and ModelScope.</p>
   </div>
 
   <div class="wide block">
     <figure class="shot" aria-labelledby="addr-cap">
       <img src="/media/localdeploy-addresses.webp" width="377" height="232" loading="lazy" alt="The Addresses card on LocalDeploy's Clients page, with the OpenAI-compatible address and its Copy button (1) and the Test connection button (2) highlighted.">
-      <figcaption id="addr-cap"><b>Figure 5.</b> Clients. Copy the address (1) and give it to your app together with a model name, such as <code>local/chat</code>; <b>Test connection</b> (2) checks that the name answers.</figcaption>
+      <figcaption id="addr-cap"><b>Figure 5.</b> The Addresses card on the Clients page.</figcaption>
     </figure>
   </div>
 
+  <div class="col prose">
+    <p>A running model is served by LocalDeploy on your own computer, at these addresses, for apps that use the OpenAI, Anthropic or Ollama API. You can copy the address (1) into your app together with a model name, such as <code>local/chat</code>, and the app uses the local model the way it would use a cloud API. <b>Test connection</b> (2) sends a short greeting to the selected name and shows the model's reply, so you can check that it works before setting up the app. For example, in Python with the OpenAI package (<code>pip install openai</code>):</p>
+  </div>
+
+  <div class="col block">
+    <pre class="code"><code>from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="not-needed")
+reply = client.chat.completions.create(
+    model="local/chat",
+    messages=[{"role": "user", "content": "Hello"}],
+)
+print(reply.choices[0].message.content)</code></pre>
+  </div>
 
   <div class="col block">
     <p class="callout"><b>Try it.</b> LocalDeploy is free and open source (MIT) on <a href="https://github.com/oney-erge/LocalDeploy">GitHub</a>. On Windows without Python, download the ZIP from GitHub and run <code>run.bat</code>. If something does not work, please open an issue there. Hope it helps.</p>

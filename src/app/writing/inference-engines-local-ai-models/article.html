@@ -46,7 +46,7 @@
   </div>
 
   <div class="col prose">
-    <p>The first three messages were clear, and the model was sure about them (0.98 to 1.00). The Steam sale was less clear: it went to the store helper at 0.62, with news second at 0.38. That is the useful part of the probabilities: an application can act on the sure answers right away and send the unsure ones to a language model.</p>
+    <p>The first three messages were clear, and the model was sure about them (0.98 to 1.00). The Steam sale was less clear: it went to the store helper at 0.62, with news second at 0.38. The probabilities make this useful: an application can act on the sure answers right away and send the unsure ones to a language model.</p>
     <p>This makes decision models practical for a supervisor agent that routes each request to the right tool or model, for an early classification of a task before the language model starts working on it, for deciding whether a request needs reasoning, or for flagging a message that tries to override the assistant's instructions. In LocalDeploy, a router such as <code>local/auto</code> uses one to send every new message to the right local model.</p>
     <p>To see where the decision model lands against language models, the same routing test was run on both computers: 98 hand-labeled messages to a computer-agent bot, each with one of 15 routes (chat, files, browser, reminders, etc.) <a class="cite" href="#ref-8">[8]</a>. On the desktop, <b>Get &amp; run</b> downloaded d3-lite, made a smaller Q4_K_M copy and started it on the CPU in about half a minute.</p>
   </div>
@@ -62,13 +62,13 @@
 
   <div class="col prose">
     <p>d3-lite on the CPU routed 93% of the messages right on both computers, as often as the 8B language model and more often than the 9B one, without using any GPU memory. The 9B model on the RTX&nbsp;5090 was faster, about a tenth of a second per message, but it took 7.3&nbsp;GB of GPU memory and once answered the question itself instead of choosing a route. On the laptop, where the 8B language model does not fit in the 8&nbsp;GB GPU, it took 15.3&nbsp;s per message, about 30 times longer than the decision model. Also, 5 of the decision model's 7 mistakes had a probability below 0.9, so with a 0.9 threshold those messages would have gone to a language model.</p>
-    <p>So running decision models on the CPU is very feasible: they are still fast there, and the limited GPU memory stays with the language model that does the real work, which makes the two work well together. More on how the decision models compare with each other is in <a href="/writing/decision-model-message-routing/">Routing Agent Messages with a Local Decision Model</a>.</p>
+    <p>So running decision models on the CPU is very feasible: they are still fast there, and the limited GPU memory stays with the language model that does the real work, which makes the two work well together. The decision models are compared with each other in <a href="/writing/decision-model-message-routing/">Routing Agent Messages with a Local Decision Model</a>.</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-config">
     <h2 id="h-config">The Configuration Layer</h2>
-    <p>LocalDeploy does more than deploy a model. It comes with a configuration layer: I researched different approaches, new techniques and papers on how to make local deployment easier and faster and local models more useful, and the ones that held up can be turned on through LocalDeploy's configuration. On a running model, the <b>Speed-ups</b> panel lists them (speculative decoding, KV cache formats, prompt reuse, faster loading, etc.), each with what it does, whether the answers stay exactly the same, a link to the research behind it and its effect on your computer. The <b>Tune</b> button tries them and keeps a change only if it is at least 3% faster, and for a setting that can change the answers, only if a short quality check shows no loss <a class="cite" href="#ref-4">[4]</a>. Two of them, measured on the desktop, are below.</p>
-    <p>The first is <b>MTP drafting</b>: normally, a model generates one token per full pass through all its layers. Some recent models, such as Qwen3.8&nbsp;27B, are released with extra multi-token-prediction (MTP) layers, trained with the model to predict the next few tokens from the same internal state <a class="cite" href="#ref-1">[1]</a>. llama.cpp uses them to guess a few tokens cheaply, then runs one full pass over all the guesses at once and keeps the ones the model would have written itself, so the answer stays exactly the same while fewer full passes are needed (Figure 3). This is a form of speculative decoding <a class="cite" href="#ref-2">[2]</a>, which I explain in more detail in <a href="/writing/speculative-decoding-streamed-inference/">How Speculative Decoding Speeds Up Inference</a> and <a href="/writing/speculative-decoding-variants/">Speculative Decoding: Draft Models, Draft Length, and Trees</a>.</p>
+    <p>LocalDeploy does more than deploy a model. It comes with a configuration layer: I researched different approaches, new techniques and papers on how to make local deployment easier and faster and local models more useful, and the ones that held up can be turned on through LocalDeploy's configuration. On a running model, the <b>Speed-ups</b> panel lists them (speculative decoding, KV cache formats, prompt reuse, faster loading, etc.), each with what it does, whether the answers stay exactly the same, a link to the research behind it and its effect on your computer. The <b>Tune</b> button tries them and keeps a change only if it is at least 3% faster, and for a setting that can change the answers, only if a short quality check shows no loss <a class="cite" href="#ref-4">[4]</a>.</p>
+    <p>One of them is <b>MTP drafting</b>, measured on the desktop. Normally, a model generates one token per full pass through all its layers. Some recent models, such as Qwen3.8&nbsp;27B, are released with extra multi-token-prediction (MTP) layers, trained with the model to predict the next few tokens from the same internal state <a class="cite" href="#ref-1">[1]</a>. llama.cpp uses them to guess a few tokens cheaply, then runs one full pass over all the guesses at once and keeps the ones the model would have written itself, so the answer stays exactly the same while fewer full passes are needed (Figure 3). This is a form of speculative decoding <a class="cite" href="#ref-2">[2]</a>, which I explain in more detail in <a href="/writing/speculative-decoding-streamed-inference/">How Speculative Decoding Speeds Up Inference</a> and <a href="/writing/speculative-decoding-variants/">Speculative Decoding: Draft Models, Draft Length, and Trees</a>.</p>
   </section>
 
   <div class="wide block">
@@ -91,7 +91,7 @@
 
   <div class="col prose">
     <p>With MTP drafting, the same model on the same GPU generated about 2.4 times faster, with exactly the same answer. For a model that is already fast, the gain was smaller, about 1.6 times. It works only for models released with MTP layers, so LocalDeploy turns it on whenever a model has them.</p>
-    <p>The second is the <b>saved prompt cache</b>, which cuts the time to the first token, i.e. how long you wait before the answer starts. Before the first token, the engine has to read the whole prompt and keep what it computed for every token in the KV cache, the model's memory of the conversation (more on it in <a href="/writing/kv-cache-streamed-inference-consumer-gpu/">How Context Length Affects GPU Memory</a>). Coding assistants send the same long instructions with every request, so llama.cpp keeps that work in a prompt cache and skips it the next time, but a restart loses it. LocalDeploy saves the cache to disk when a model stops and loads it back at the next start (Figure 5).</p>
+    <p>Another one is the <b>saved prompt cache</b>, which cuts the time to the first token, i.e. how long you wait before the answer starts. Before the first token, the engine has to read the whole prompt and keep what it computed for every token in the KV cache, the model's memory of the conversation (more on it in <a href="/writing/kv-cache-streamed-inference-consumer-gpu/">How Context Length Affects GPU Memory</a>). Coding assistants send the same long instructions with every request, so llama.cpp keeps that work in a prompt cache and skips it the next time, but a restart loses it. LocalDeploy saves the cache to disk when a model stops and loads it back at the next start (Figure 5).</p>
   </div>
 
   <div class="wide block">
@@ -103,7 +103,7 @@
   </div>
 
   <div class="col prose">
-    <p>So after a restart the answer starts almost at once instead of after about 19 seconds. This matters because LocalDeploy stops idle models to free memory, so restarts happen often. Table 2 lists these two settings with two more that save memory.</p>
+    <p>So after a restart the answer starts almost at once instead of after about 19 seconds. It is important since LocalDeploy stops idle models to free memory, which makes restarts frequent. Table 2 shows these two settings and two more that save memory.</p>
   </div>
 
   <div class="wide block">
@@ -123,11 +123,11 @@
 
   <div class="col prose">
     <p>By default, llama.cpp maps the model file into RAM and copies it to the GPU from there (how weights move from the SSD to the GPU is explained in <a href="/writing/moving-weights-storage-to-gpu/">Why Weight Offloading Slows Inference</a>). When the whole model fits on the GPU, loading it straight into GPU memory (<code>--load-mode none</code> <a class="cite" href="#ref-3">[3]</a>) needs about ten times less RAM and starts the model three times faster. An idle model also unloads itself, which frees most of its GPU memory, and it answers again about half a second after the next request.</p>
-    <p>Not every setting was worth it. A full-precision (f16) KV cache was about 5% faster than the default 8-bit cache, but it needed 1.7&nbsp;GB more GPU memory, which is worth more when several models share the GPU, so LocalDeploy keeps the 8-bit cache. These gains were measured only on the desktop and depend on the model, the GPU and the prompt, which is why <b>Tune</b> measures them again on your own computer.</p>
+    <p>However, a full-precision (f16) KV cache was not worth it: it was about 5% faster than the default 8-bit cache but needed 1.7&nbsp;GB more GPU memory, which is worth more when several models share the GPU, so LocalDeploy keeps the 8-bit cache. These gains were measured only on the desktop and depend on the model, the GPU and the prompt, which is why <b>Tune</b> measures them again on your own computer.</p>
   </div>
 
   <div class="col block">
-    <p class="callout"><b>Try it.</b> Install LocalDeploy with <code>pip install localdeploy</code>, start it with <code>localdeploy</code>, run a model and open <b>Speed-ups</b> on its Run page; for a decision model, choose the <b>Decision</b> use case on Discover. It is free and open source (MIT). For a model much larger than the GPU, see <a href="/writing/177b-moe-model-locally/">Running a 177B Mixture-of-Experts Model Locally</a>.</p>
+    <p class="callout"><b>Try it.</b> Install LocalDeploy with <code>pip install localdeploy</code>, start it with <code>localdeploy</code>, run a model and open <b>Speed-ups</b> on its Run page; for a decision model, choose the <b>Decision</b> use case on Discover. It is free and open source (MIT).</p>
   </div>
 
   <section class="col prose refs-section" aria-labelledby="h-refs">

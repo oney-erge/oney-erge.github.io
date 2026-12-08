@@ -42,7 +42,7 @@
   </div>
 
   <div class="col prose">
-    <p>The GPU keeps what every token needs (the shared layers and the KV cache, i.e. the model's memory of the conversation so far) and about 21&nbsp;GB of the most-used experts, which is 45% of the expert slots. All 50&nbsp;GB of experts sit in RAM, and an expert that is not in the GPU cache is copied over when it is needed (what such copies cost is explained in <a href="/writing/moving-weights-storage-to-gpu/">Why Weight Offloading Slows Inference</a>). The price is RAM: with 64&nbsp;GB installed, only 2.5 to 4&nbsp;GB was left for everything else.</p>
+    <p>The GPU keeps what every token needs (the shared layers and the KV cache, i.e. the model's memory of the conversation so far) and about 21&nbsp;GB of the most-used experts, which is 45% of the expert slots. All 50&nbsp;GB of experts sit in RAM, and an expert that is not in the GPU cache is copied over when it is needed (what such copies cost is explained in <a href="/writing/moving-weights-storage-to-gpu/">Why Weight Offloading Slows Inference</a>).</p>
   </div>
 
   <section class="col prose" aria-labelledby="h-results">
@@ -70,7 +70,7 @@
 
   <div class="col prose">
     <p>It is fast enough for interactive coding: 165 to 207 tokens/s on coding and writing prompts, and a coding agent using it fixed a small test repository in 26&nbsp;s. The only wait you notice is the first prompt of a session, the agent's long instructions, which takes about 17&nbsp;s to read; after that the prompt is cached and every turn starts almost at once. It also found a fact hidden in a long text in all 5 tries, up to 122K tokens, so the whole context can be used.</p>
-    <p>To put 165 to 207 tokens/s in perspective: on their own APIs, GPT-5 (high) generates about 100 tokens/s and Claude Sonnet models about 45 to 100 tokens/s, as measured by Artificial Analysis <a class="cite" href="#ref-3">[3]</a>. So on the desktop this model writes its answers about twice as fast as the fastest of them. Figure 3 shows what that difference feels like.</p>
+    <p>To put 165 to 207 tokens/s in perspective: on their own APIs, GPT-5 (high) generates about 100 tokens/s and Claude Sonnet models about 45 to 100 tokens/s, as measured by Artificial Analysis <a class="cite" href="#ref-3">[3]</a>. So on the desktop this model writes its answers about twice as fast as the fastest of them, as Figure 3 shows.</p>
   </div>
 
   <div class="wide block">
@@ -82,8 +82,8 @@
 
   <section class="col prose" aria-labelledby="h-cost">
     <h2 id="h-cost">What It Costs</h2>
-    <p>The main cost is RAM: with 2.5 to 4&nbsp;GB left, the computer is mostly the model's while it runs, so this is a setup for a machine that can be dedicated to it. The 84&nbsp;GB download and about a minute to start also make it a model for long sessions rather than for a quick question. LocalDeploy lists 12&nbsp;GB of GPU memory and 60&nbsp;GB of RAM as the minimum, but it was measured only on the RTX&nbsp;5090; a smaller GPU caches fewer experts, and how much slower that makes it was not measured.</p>
-    <p>I use this model as one of the models of my coding assistant, and it does an okay job. I really like the speed, and the control I have compared to cloud solutions. For quick questions a small model starts much faster; see <a href="/writing/private-ai-model-deployment-localdeploy/">Private AI Model Deployment with LocalDeploy</a>.</p>
+    <p>The main cost is RAM: with 64&nbsp;GB installed, only 2.5 to 4&nbsp;GB was left for everything else, which makes this a setup for a machine that can be dedicated to it. The 84&nbsp;GB download and about a minute to start also make it a model for long sessions rather than for a quick question. LocalDeploy lists 12&nbsp;GB of GPU memory and 60&nbsp;GB of RAM as the minimum, but the speed was measured only on the RTX&nbsp;5090; a smaller GPU caches fewer experts, and how much slower that makes it is not known yet.</p>
+    <p>I use this model as one of the models of my coding assistant, and it does an okay job. I really like the speed, and the control I have compared to cloud solutions.</p>
   </section>
 
   <div class="col block">
