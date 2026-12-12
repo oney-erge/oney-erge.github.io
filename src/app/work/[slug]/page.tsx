@@ -17,13 +17,18 @@ type Props = {
 
 export const dynamicParams = false;
 
+const legacySlugs = new Map([
+  ["agentarium-ai-agent-physics-sandbox", "agentgymnasium-ai-agent-physics-sandbox"],
+]);
+
 export function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }));
+  const slugs = [...projects.map((project) => project.slug), ...legacySlugs.keys()];
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProject(slug);
+  const project = getProject(legacySlugs.get(slug) ?? slug);
 
   if (!project) {
     return {};
@@ -46,7 +51,7 @@ function Arrow() {
 
 export default async function RetiredProjectPage({ params }: Props) {
   const { slug } = await params;
-  const project = getProject(slug);
+  const project = getProject(legacySlugs.get(slug) ?? slug);
 
   if (!project) {
     notFound();
