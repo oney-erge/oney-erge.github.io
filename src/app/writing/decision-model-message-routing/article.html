@@ -1,43 +1,42 @@
 <article class="post" id="post-root">
-  <header class="col hero">
+<header class="col hero">
     <h1>Routing Agent Messages with a Local Decision Model</h1>
-    <p class="deck">My agent waited about 15&nbsp;s for an 8B LLM to classify every message, so I tested 11 local decision models for the job. The best fit, d3-lite, does it in half a second on the CPU and just as accurately.</p>
-    <div class="byline"><span>Oney Erge</span><time datetime="2026-10-29">October 29, 2026</time><span>3 min read</span></div>
+    <p class="deck">I tested 11 local decision models for routing the messages of my agent. The best fit, d3-lite, is as accurate as the 8B LLM that was doing this before, and it needs half a second on the CPU.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-10-29">October 29, 2026</time><span>2 min read</span></div>
   </header>
-
-  <div class="col prose">
-    <p>I built <a href="https://github.com/oney-erge/YBM">YBM</a>, an agent that runs on my laptop and does things on my computer when I message it on Telegram. Before it acts, every message has to be classified into one of 15 routes. The route says whether the message is chat, a question about its own progress or a task, and which of its tools the task needs (files, browser, reminders, etc.).</p>
-    <p>This call was made by an 8B LLM, and it was slow. It took about 15&nbsp;s for every message before YBM could even start the work, on a GPU it shares with model doing that work.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-why">
-    <h2 id="h-why">Why a decision model</h2>
-    <p>A <strong>decision model</strong> is built for this kind of question: it reads a text and a list of options and returns a probability for every option in one pass, without writing any text, which makes it fast <a class="cite" href="#ref-1">[1]</a>.</p>
-    <p>I wanted one that runs on my own machine rather than in the cloud, so every candidate was served with <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a>, my local model server, through llama.cpp <a class="cite" href="#ref-2">[2]</a>. In total, 11 open models from 0.14B to 4.5B parameters were tested against the LLM that YBM was using. I am sharing the results in case they help someone with the same problem.</p>
-  </section>
-
-  <section class="col prose" aria-labelledby="h-test">
-    <h2 id="h-test">The test</h2>
-    <p>Every test is one message and one question, for example:</p>
-  </section>
-
-  <div class="col block">
+<div class="col prose">
+<p>My agent waited about 15&nbsp;s before it could start any work, because an 8B LLM first had to classify every message. A small decision model does this in half a second on the CPU, and just as accurately.</p>
+<p>The agent is <a href="https://github.com/oney-erge/YBM">YBM</a>. It runs on my laptop and does things on my computer when I message it on Telegram. Every message has to go to one of 15 routes, such as chat, files, browser, reminders, etc.</p>
+</div>
+<section class="col prose" aria-labelledby="h-why">
+<h2 id="h-why">Why a Decision Model</h2>
+<p>A <strong>decision model</strong> is built for this kind of question. It reads a text and a list of options, and returns a probability for every option in one pass, which makes it fast <a class="cite" href="#ref-1">[1]</a>.</p>
+<p>I wanted one that runs on my own machine. So I tested 11 open models, from 0.14B to 4.5B parameters, with <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a>, my local model server, and llama.cpp <a class="cite" href="#ref-2">[2]</a>. This is one of the test messages:</p>
+</section>
+<div class="col block">
     <dl class="routing-example">
       <dt>Message</dt><dd>"remind me tomorrow at 9am to send the budget draft"</dd>
       <dt>Question</dt><dd>Which route should handle this message? 15 options, each with a one-line description, such as "chat", "files and folders", "open a site, web search" and "reminders and recurring jobs".</dd>
       <dt>d3-lite's answer</dt><dd>"reminders and recurring jobs", 98% sure, in 0.6&nbsp;s</dd>
     </dl>
   </div>
-
-  <div class="col prose">
-    <p>I wrote 98 messages like this, covering all 15 routes, and counted how many of them each model routed correctly. Everything ran on my laptop (Ryzen 9 5900HS with 8 CPU threads in use and an RTX 3080 Laptop GPU with 8&nbsp;GB). The models were quantized to 4 or 8 bits per weight (Q4_K_M or Q8_0), which makes them smaller and faster.</p>
+<div class="col prose">
+<p>I wrote 98 messages like this and counted how many of them each model routed correctly. Everything ran on my laptop, with 8 CPU threads and an RTX 3080 Laptop GPU with 8&nbsp;GB.</p>
+</div>
+<section class="col prose" aria-labelledby="h-results">
+<h2 id="h-results">Results</h2>
+</section>
+<div class="wide block">
+    <figure class="hbars" aria-labelledby="speed-cap">
+      <div class="hbar-row llm"><div class="hbar-head"><span class="hbar-name">Qwen3-VL 8B LLM</span><span class="hbar-value">15&nbsp;s, 92% correct</span></div><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div></div>
+      <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">d3-mini 4.5B</span><span class="hbar-value">7.8&nbsp;s, 95%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:51%"></div></div></div>
+      <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">d1-3B</span><span class="hbar-value">2.6&nbsp;s, 83%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:17%"></div></div></div>
+      <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">d3-nano 2.2B</span><span class="hbar-value">2.0&nbsp;s, 93%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:13%"></div></div></div>
+      <div class="hbar-row pick"><div class="hbar-head"><span class="hbar-name">d3-lite 0.85B</span><span class="hbar-value">0.53&nbsp;s, 93%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:3.5%"></div></div></div>
+      <figcaption id="speed-cap"><b>Figure 1.</b> Time to route one message: the decision models on 8 CPU threads, the LLM on the GPU (with a third of it on the CPU). d3-lite is as accurate as the LLM and about 30 times faster.</figcaption>
+    </figure>
   </div>
-
-  <section class="col prose" aria-labelledby="h-results">
-    <h2 id="h-results">Results</h2>
-  </section>
-
-  <div class="wide block">
+<div class="wide block">
     <p class="tcap"><b>Table 1.</b> Median time to route one message and the share of the 98 messages routed correctly. d3-lite uses the one-line route descriptions YBM ships; with longer ones it was as accurate but twice as slow on the CPU. Data: <a class="cite" href="#ref-5">[5]</a>.</p>
     <div class="tablewrap">
       <table class="responsive-table">
@@ -60,27 +59,17 @@
     </div>
     <p class="note">* The LLM does not fit in 8&nbsp;GB, so about a third of it ran on the CPU. ** Kev-4B also filled the GPU. The d1 models use LiquidAI's LFM Open License; the others are Apache-2.0.</p>
   </div>
-
-  <div class="wide block">
-    <figure class="hbars" aria-labelledby="speed-cap">
-      <div class="hbar-row llm"><div class="hbar-head"><span class="hbar-name">Qwen3-VL 8B LLM</span><span class="hbar-value">15&nbsp;s, 92% correct</span></div><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div></div>
-      <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">d3-mini 4.5B</span><span class="hbar-value">7.8&nbsp;s, 95%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:51%"></div></div></div>
-      <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">d1-3B</span><span class="hbar-value">2.6&nbsp;s, 83%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:17%"></div></div></div>
-      <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">d3-nano 2.2B</span><span class="hbar-value">2.0&nbsp;s, 93%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:13%"></div></div></div>
-      <div class="hbar-row pick"><div class="hbar-head"><span class="hbar-name">d3-lite 0.85B</span><span class="hbar-value">0.53&nbsp;s, 93%</span></div><div class="hbar-track"><div class="hbar-fill" style="width:3.5%"></div></div></div>
-      <figcaption id="speed-cap"><b>Figure 1.</b> Time to route one message: the decision models on 8 CPU threads, the LLM on the GPU (with a third of it on the CPU). d3-lite is as accurate as the LLM and about 30 times faster.</figcaption>
-    </figure>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-point">
-    <h2 id="h-point">What YBM uses now</h2>
-    <p>The results show that a larger decision model is not always a more accurate one. The 0.85B d3-lite was right on 93% of the messages, more than the 3.1B d1-3B (83%) and the 4B lev (91%), while the two smallest models (0.42B and 0.14B) were right on only 28% and 8% of them.</p>
-    <p>d3-lite from vLLM Semantic Router routes a message in half a second on the CPU, as accurately as the 8B LLM, and leaves the GPU to the LLM. Therefore, YBM now asks it first and passes a message to the LLM only when d3-lite is less than 90% sure. In my tests, this handled about half of the messages without the LLM and lost no accuracy. If a spare GPU is available, d3-mini is the most accurate option at 0.17&nbsp;s per message.</p>
-    <p>Note that the 98 messages were written by me for the 15 routes of YBM, so the accuracy may be different for other routes or for messages written by other people.</p>
-    <p>The 98 messages, every result and the steps to rerun the test are in the LocalDeploy repository <a class="cite" href="#ref-5">[5]</a>. Hope it helps.</p>
-  </section>
-
-  <section class="col prose refs-section" aria-labelledby="h-refs">
+<div class="col prose">
+<p>A larger decision model is not always a more accurate one. The 0.85B d3-lite was right on 93% of the messages, more than the 3.1B d1-3B (83%) and the 4B lev (91%). It is as accurate as the LLM and about 30 times faster.</p>
+<p>If a spare GPU is available, d3-mini is the most accurate option (95%), at 0.17&nbsp;s per message.</p>
+</div>
+<section class="col prose" aria-labelledby="h-point">
+<h2 id="h-point">What YBM Uses Now</h2>
+<p>YBM now asks d3-lite first, and passes a message to the LLM only when d3-lite is less than 90% sure. In my tests, this handled about half of the messages without the LLM and lost no accuracy. Also, the GPU stays with the LLM.</p>
+<p>Note that I wrote the 98 messages for the routes of YBM, so accuracy may be different for other routes or for messages written by other people.</p>
+<p>The messages, all of the results and the steps to rerun the test are in the LocalDeploy repository <a class="cite" href="#ref-5">[5]</a>. Hope it helps.</p>
+</section>
+<section class="col prose refs-section" aria-labelledby="h-refs">
     <h2 id="h-refs">References</h2>
     <ol class="refs">
       <li id="ref-1"><span>vLLM Semantic Router, Decision 3.0 models: “<a href="https://huggingface.co/vllm-sr/d3-lite">d3-lite</a>” model card, Hugging Face, 2026; project repository <a href="https://github.com/vllm-project/semantic-router">vllm-project/semantic-router</a>.</span></li>

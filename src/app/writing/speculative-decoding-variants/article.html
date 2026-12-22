@@ -1,49 +1,49 @@
 <article class="post" id="post-root">
-  <header class="col hero">
+<header class="col hero">
     <h1>Speculative Decoding: Draft Models, Draft Length and Trees</h1>
-    <p class="deck">Speculative decoding has many variants, which differ in where the draft comes from, how many tokens it proposes and whether it is checked as a chain or a tree. I compare the main ones and report what my laptop tests showed for streamed Qwen3-14B.</p>
-    <div class="byline"><span>Oney Erge</span><time datetime="2026-10-14">October 14, 2026</time><span>4 min read</span></div>
+    <p class="deck">A separate draft model is only one way to draft. I compare the main ones, and what my laptop tests showed for streamed Qwen3-14B.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-10-14">October 14, 2026</time><span>3 min read</span></div>
   </header>
-
-  <div class="col prose">
-    <p>A small draft model made streamed Qwen3-14B almost twice as fast on my laptop (<a href="/writing/speculative-decoding-streamed-inference/">How Speculative Decoding Speeds Up Inference</a>), but many other ways to draft have been proposed <a class="cite" href="#ref-7">[7]</a>. In every variant the target model still checks the draft, so with greedy decoding the output stays the same, and the variants differ in speed, GPU memory and training. I wanted to know which one suits streamed inference best, and I tested the ones that need no training on my laptop.</p>
+<div class="col prose">
+<p>A small draft model made streamed Qwen3-14B <a href="/writing/speculative-decoding-streamed-inference/">almost twice as fast on my laptop</a>. Many other ways to draft have been proposed <a class="cite" href="#ref-7">[7]</a>. I wanted to know which one suits streamed inference best.</p>
+<p>In every variant the large model (the target) still checks the draft, so the output stays the same with greedy decoding. The variants differ in speed, GPU memory and training (Table 1).</p>
+</div>
+<section class="col prose" aria-labelledby="h-source">
+<h2 id="h-source">Where the Draft Comes From</h2>
+</section>
+<div class="table-block block">
+    <p class="tcap"><b>Table 1.</b> Main speculative decoding variants. Every one keeps the target model's check, so with greedy decoding each returns the target model's own output; Medusa also offers a relaxed acceptance rule that gives up this exactness for speed <a class="cite" href="#ref-3">[3]</a>.</p>
+    <div class="tablewrap">
+      <table class="responsive-table">
+        <thead><tr><th scope="col">Variant</th><th scope="col">Draft source</th><th scope="col">Training needed</th><th scope="col">Extra memory</th></tr></thead>
+        <tbody>
+          <tr class="hl"><th scope="row">Draft model <a class="cite" href="#ref-1">[1]</a></th><td data-label="Draft source" class="wrap">Separate small model</td><td data-label="Training needed" class="wrap">None</td><td data-label="Extra memory" class="wrap">The draft model</td></tr>
+          <tr><th scope="row">Draft &amp; Verify <a class="cite" href="#ref-2">[2]</a></th><td data-label="Draft source" class="wrap">Target model, some layers skipped</td><td data-label="Training needed" class="wrap">None</td><td data-label="Extra memory" class="wrap">None</td></tr>
+          <tr><th scope="row">LayerSkip <a class="cite" href="#ref-2">[2]</a></th><td data-label="Draft source" class="wrap">Target model's early layers</td><td data-label="Training needed" class="wrap">Training the model for early exit</td><td data-label="Extra memory" class="wrap">None</td></tr>
+          <tr><th scope="row">Medusa <a class="cite" href="#ref-3">[3]</a></th><td data-label="Draft source" class="wrap">Extra prediction heads</td><td data-label="Training needed" class="wrap">The heads only</td><td data-label="Extra memory" class="wrap">Small</td></tr>
+          <tr><th scope="row">EAGLE <a class="cite" href="#ref-3">[3]</a></th><td data-label="Draft source" class="wrap">One extra predicting layer</td><td data-label="Training needed" class="wrap">That layer only</td><td data-label="Extra memory" class="wrap">Small</td></tr>
+          <tr><th scope="row">Prompt lookup <a class="cite" href="#ref-4">[4]</a></th><td data-label="Draft source" class="wrap">Matching text in the prompt</td><td data-label="Training needed" class="wrap">None</td><td data-label="Extra memory" class="wrap">None</td></tr>
+          <tr><th scope="row">Lookahead <a class="cite" href="#ref-4">[4]</a></th><td data-label="Draft source" class="wrap">Target model's own parallel guesses</td><td data-label="Training needed" class="wrap">None</td><td data-label="Extra memory" class="wrap">Small</td></tr>
+          <tr><th scope="row">SpecExec <a class="cite" href="#ref-6">[6]</a></th><td data-label="Draft source" class="wrap">Draft model, as a large tree</td><td data-label="Training needed" class="wrap">None</td><td data-label="Extra memory" class="wrap">The draft model</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-
-  <section class="col prose" aria-labelledby="h-source">
-    <h2 id="h-source">Where the draft comes from</h2>
-    <h3>A separate draft model</h3>
-    <p>A separate small model is the original form of speculative decoding <a class="cite" href="#ref-1">[1]</a>. It needs no training, but it must use the same tokenizer as the target model (e.g. Qwen3-0.6B for Qwen3-14B), and in my laptop runs it took about 1.3&nbsp;GB of GPU memory.</p>
-
-    <h3>The target model's own layers</h3>
-    <p><strong>Self-speculation</strong> drafts with some of the target model's own layers, so no second model has to be stored. Draft &amp; Verify skips selected layers without any training, while LayerSkip trains the model so that its early layers can predict the next token <a class="cite" href="#ref-2">[2]</a>.</p>
-    <p>In a short test with Qwen3-14B, untrained drafts from the first 4 or 8 of its 40 layers had no accepted tokens at all <a class="cite" href="#ref-8">[8]</a>, which means this simple form saved no passes. Note that this applies to this configuration only and does not test a model trained for early exit, such as LayerSkip.</p>
-
-    <h3>Extra prediction heads</h3>
-    <p>In Medusa, a few trained output heads are added to the target model, and in EAGLE an extra layer is trained to predict the model's next internal representation <a class="cite" href="#ref-3">[3]</a>. Both avoid a separate draft model, but the heads or the layer have to be trained for every target model.</p>
-
-    <h3>Text already in the prompt</h3>
-    <p>Prompt lookup decoding proposes the text that followed the same phrase earlier in the input, which suits the tasks that repeat the input, such as summaries, code edits, etc. Lookahead decoding lets the target model itself generate short candidates and check them in parallel <a class="cite" href="#ref-4">[4]</a>.</p>
-  </section>
-
-  <section class="col prose" aria-labelledby="h-length">
-    <h2 id="h-length">How many tokens to draft</h2>
-    <p>Fixed speculation drafts the same number of tokens in every round (8 in Afterimage), while adaptive methods stop drafting when a rejection looks likely. Modest gains over a fixed length are reported for SpecDec++ and DISCO <a class="cite" href="#ref-5">[5]</a>.</p>
-    <p>For streamed inference, the trade-off is different, since a wasted draft token costs milliseconds while a pass of the target model costs about 20&nbsp;s. Stopping early therefore saves little and gives up tokens that the same pass could have checked at almost no extra cost.</p>
-    <p>I tested three adaptive policies on Qwen3-14B against the fixed draft length, and the results agree with this <a class="cite" href="#ref-8">[8]</a>:</p>
-    <ol class="procedure">
-      <li><span>Policy 1</span><span class="stepbody">A learning policy that adjusts k after every round cut k to 1 after a few rejections, and it was slower than the fixed draft (7.7 against 7.2&nbsp;s per token, on one prompt with 16 sampled tokens).</span></li>
-      <li><span>Policy 2</span><span class="stepbody">A threshold policy tied with the fixed draft, i.e. the difference was within the run-to-run noise of the same test.</span></li>
-      <li><span>Policy 3</span><span class="stepbody">A stopping policy that weighs the risk of a rejection against the cost of drafting was slower on the four prompts (9.8 against 9.2&nbsp;s per token).</span></li>
-    </ol>
-    <p>Therefore, an adaptive length did not beat the fixed 8-token draft in these streamed tests with Qwen3-14B, which is what the cost of a target pass suggests. The tests are small, so the result may not hold for other models or workloads.</p>
-  </section>
-
-  <section class="col prose" aria-labelledby="h-tree">
-    <h2 id="h-tree">One guess or a tree of guesses</h2>
-    <p>In a chain of draft tokens, a single wrong token discards everything after it. A <strong>tree draft</strong> keeps several alternatives at every position instead. The whole tree is checked by the target model in one pass (every token sees only its own branch), and the longest branch it agrees with is kept <a class="cite" href="#ref-6">[6]</a>. Figure 1 compares the two with a simple example.</p>
-  </section>
-
-  <div class="wide block">
+<div class="col prose">
+<p>A separate draft model needs no training, but it must use the same tokenizer as the target model. On my laptop it took about 1.3&nbsp;GB of GPU memory. Medusa and EAGLE avoid the separate model, but their heads or layer have to be trained for every target model <a class="cite" href="#ref-3">[3]</a>.</p>
+<p>Prompt lookup takes the draft from the input itself, which suits the tasks that repeat it, such as summaries, code edits, etc. <a class="cite" href="#ref-4">[4]</a>.</p>
+<p>I also tried drafts from the first 4 or 8 of the 40 layers of Qwen3-14B, without any training. No tokens were accepted at all <a class="cite" href="#ref-8">[8]</a>. Note that this does not test a model trained for early exit, such as LayerSkip <a class="cite" href="#ref-2">[2]</a>.</p>
+</div>
+<section class="col prose" aria-labelledby="h-length">
+<h2 id="h-length">How Many Tokens to Draft</h2>
+<p>Adaptive methods stop drafting when a rejection looks likely, and modest gains are reported for them <a class="cite" href="#ref-5">[5]</a>. For streamed inference the trade-off is different. A wasted draft token costs milliseconds, while a pass of the target model costs about 20&nbsp;s. Therefore, stopping early saves little.</p>
+<p>I tested three adaptive policies, and none of them beat the fixed 8-token draft. Two were slower, and the third was within the run-to-run noise <a class="cite" href="#ref-8">[8]</a>. The tests are small, so the result may not hold for other models or workloads.</p>
+</section>
+<section class="col prose" aria-labelledby="h-tree">
+<h2 id="h-tree">One Guess or a Tree of Guesses</h2>
+<p>In a chain of draft tokens, a single wrong token discards everything after it. A <strong>tree draft</strong> keeps several alternatives at every position, and the target model checks the whole tree in one pass <a class="cite" href="#ref-6">[6]</a>.</p>
+</section>
+<div class="wide block">
     <figure class="lanes" aria-labelledby="tree-cap">
       <div class="scroll fig-wide"><svg viewBox="0 0 800 290" role="img" aria-label="Left, a chain draft whose first token is rejected, so the pass keeps only the target model's own token. Right, a tree draft whose branch Paris, period, It is accepted, so the pass keeps four tokens.">
         <text class="tl-title" x="10" y="24">Chain draft</text>
@@ -81,42 +81,15 @@
       <figcaption id="tree-cap"><b>Figure 1.</b> One pass of the target model checking a chain draft and a small tree draft, simple example. In the chain, the first draft token is wrong, so the other draft tokens are lost. In the tree, an alternative at each position lets the pass keep the branch the target model agrees with. The tokens are illustrative.</figcaption>
     </figure>
   </div>
-
-  <div class="col prose">
-    <p>In the figure, the chain loses its whole draft at the first wrong token, while the tree still keeps a branch, so the same pass adds more tokens. SpecInfer introduced tree checking for serving LLMs, and Medusa and EAGLE also check trees <a class="cite" href="#ref-6">[6]</a>. When most of the time of a pass goes to loading the weights, as in streamed inference, checking a larger set of candidates adds little to that time. SpecExec uses this for models offloaded to RAM, a setting close to mine, and reports up to 20 accepted tokens per pass <a class="cite" href="#ref-6">[6]</a>.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-side">
-    <h2 id="h-side">The variants side by side</h2>
-    <p>Table 1 summarizes the variants above in terms of their draft source, the training they need and the extra memory they use; a survey by Xia et al. compares many more <a class="cite" href="#ref-7">[7]</a>.</p>
-  </section>
-
-  <div class="table-block block">
-    <p class="tcap"><b>Table 1.</b> Main speculative decoding variants. Every one keeps the target model's check, so with greedy decoding each returns the target model's own output; Medusa also offers a relaxed acceptance rule that gives up this exactness for speed <a class="cite" href="#ref-3">[3]</a>.</p>
-    <div class="tablewrap">
-      <table class="responsive-table">
-        <thead><tr><th scope="col">Variant</th><th scope="col">Draft source</th><th scope="col">Training needed</th><th scope="col">Extra memory</th></tr></thead>
-        <tbody>
-          <tr class="hl"><th scope="row">Draft model <a class="cite" href="#ref-1">[1]</a></th><td data-label="Draft source" class="wrap">Separate small model</td><td data-label="Training needed" class="wrap">None</td><td data-label="Extra memory" class="wrap">The draft model</td></tr>
-          <tr><th scope="row">Draft &amp; Verify <a class="cite" href="#ref-2">[2]</a></th><td data-label="Draft source" class="wrap">Target model, some layers skipped</td><td data-label="Training needed" class="wrap">None</td><td data-label="Extra memory" class="wrap">None</td></tr>
-          <tr><th scope="row">LayerSkip <a class="cite" href="#ref-2">[2]</a></th><td data-label="Draft source" class="wrap">Target model's early layers</td><td data-label="Training needed" class="wrap">Training the model for early exit</td><td data-label="Extra memory" class="wrap">None</td></tr>
-          <tr><th scope="row">Medusa <a class="cite" href="#ref-3">[3]</a></th><td data-label="Draft source" class="wrap">Extra prediction heads</td><td data-label="Training needed" class="wrap">The heads only</td><td data-label="Extra memory" class="wrap">Small</td></tr>
-          <tr><th scope="row">EAGLE <a class="cite" href="#ref-3">[3]</a></th><td data-label="Draft source" class="wrap">One extra predicting layer</td><td data-label="Training needed" class="wrap">That layer only</td><td data-label="Extra memory" class="wrap">Small</td></tr>
-          <tr><th scope="row">Prompt lookup <a class="cite" href="#ref-4">[4]</a></th><td data-label="Draft source" class="wrap">Matching text in the prompt</td><td data-label="Training needed" class="wrap">None</td><td data-label="Extra memory" class="wrap">None</td></tr>
-          <tr><th scope="row">Lookahead <a class="cite" href="#ref-4">[4]</a></th><td data-label="Draft source" class="wrap">Target model's own parallel guesses</td><td data-label="Training needed" class="wrap">None</td><td data-label="Extra memory" class="wrap">Small</td></tr>
-          <tr><th scope="row">SpecExec <a class="cite" href="#ref-6">[6]</a></th><td data-label="Draft source" class="wrap">Draft model, as a large tree</td><td data-label="Training needed" class="wrap">None</td><td data-label="Extra memory" class="wrap">The draft model</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-conc">
-    <h2 id="h-conc">What the tests show</h2>
-    <p>For streamed Qwen3-14B on my laptop, the separate draft model with a fixed 8-token draft was the best option I tested. Untrained self-speculation had no accepted drafts, and the adaptive policies did not improve on the fixed length. It also needs no training and costs only about 1.3&nbsp;GB of GPU memory, which makes it a good first choice for a streamed model.</p>
-    <p>Tree drafts are a useful next experiment, because one slow pass can check several alternatives. Note that I have not measured trees on my laptop yet, so the part about trees comes from the papers only.</p>
-  </section>
-
-  <section class="col prose refs-section" aria-labelledby="h-refs">
+<div class="col prose">
+<p>In streamed inference most of the time of a pass goes to loading the weights, so checking more candidates adds little to it. SpecExec uses this for models offloaded to RAM, a setting close to mine, and reports up to 20 accepted tokens per pass <a class="cite" href="#ref-6">[6]</a>.</p>
+<p>I have not measured trees on my laptop yet. On the desktop, with models that fit on the GPU, a tree was 24 to 32% faster than a chain (<a href="/writing/speculative-decoding-pard-tree/">Speculative Decoding with PARD and a Tree</a>).</p>
+</div>
+<section class="col prose" aria-labelledby="h-conc">
+<h2 id="h-conc">What I Would Use</h2>
+<p>For streamed Qwen3-14B on my laptop, the separate draft model with a fixed 8-token draft was the best option I tested. It needs no training and only about 1.3&nbsp;GB of GPU memory. This makes it a good first choice for a streamed model.</p>
+</section>
+<section class="col prose refs-section" aria-labelledby="h-refs">
     <h2 id="h-refs">References</h2>
     <ol class="refs">
       <li id="ref-1"><span>Speculative decoding and speculative sampling: Y. Leviathan, M. Kalman, and Y. Matias. 2023. “<a href="https://arxiv.org/abs/2211.17192">Fast Inference from Transformers via Speculative Decoding</a>,” ICML 2023; C. Chen et al. 2023. “<a href="https://arxiv.org/abs/2302.01318">Accelerating Large Language Model Decoding with Speculative Sampling</a>,” arXiv:2302.01318.</span></li>
