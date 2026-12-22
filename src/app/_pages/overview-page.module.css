@@ -1,0 +1,86 @@
+/* The lists on the papers and projects pages. */
+.group {
+  padding-top: 1.2rem;
+}
+
+.group + .group {
+  padding-top: 2.6rem;
+}
+
+.group .groupTitle {
+  margin: 0 0 0.4rem;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+
+.entries {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.entries li {
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.kind {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.entries .title {
+  margin: 0.4rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.title a {
+  color: var(--ink);
+}
+
+.title a:hover {
+  color: var(--accent);
+}
+
+.entries .text {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.3rem;
+  margin: 0.5rem 0 0;
+}
+
+.links a,
+.more a {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.links a:hover,
+.more a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.more {
+  padding-top: 0.6rem;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}

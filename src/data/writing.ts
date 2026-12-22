@@ -46,7 +46,7 @@ export type WritingPost = {
 };
 
 export const WRITING_DESCRIPTION =
-  "Articles by Oney Erge on running AI models on personal computers: private deployment with LocalDeploy, inference engines and decision models, a 177B mixture-of-experts model on one GPU, GPU memory budgets, streamed inference, weight placement and speculative decoding.";
+  "Articles by Oney Erge on running AI models on your own computer: GPU memory, inference engines, weight placement, speculative decoding and decision models.";
 
 export const writingSeries: WritingSeries[] = [
   {
@@ -155,10 +155,10 @@ const allPosts: WritingPost[] = [
     slug: "schedule-aware-exact-weight-placement",
     href: "/writing/schedule-aware-exact-weight-placement/",
     title: "How H6.5 Optimizes Weight Placement",
-    searchTitle: "Exact Weight Placement for LLMs with Limited GPU Memory (H6.5)",
+    searchTitle: "H6.5: LLM Weight Placement for Limited GPU Memory",
     hook: "H6.5 chooses where to keep model weights so the GPU spends less time waiting for them. The weights themselves remain unchanged.",
     description:
-      "How H6.5 decides which LLM weights stay on the GPU, in RAM, or on the SSD, so Llama-3.3-70B on a 32 GB GPU waits less: 23% lower peak GPU memory and about 13% faster requests.",
+      "How H6.5 chooses which LLM weights stay on the GPU. Llama-3.3-70B on a 32 GB GPU needed 23% less peak extra GPU memory and about 13% less time.",
     seriesId: "small-gpus",
     part: 4,
     status: "published",
@@ -209,6 +209,7 @@ const allPosts: WritingPost[] = [
     slug: "speculative-decoding-variants",
     href: "/writing/speculative-decoding-variants/",
     title: "Speculative Decoding: Draft Models, Draft Length and Trees",
+    searchTitle: "Speculative Decoding: Draft Models and Trees",
     hook: "A separate draft model is only one way to draft. I compare the main ones, and what my laptop tests showed for streamed Qwen3-14B.",
     description:
       "How draft source, draft length, and tree verification affect speculative decoding for streamed models.",
@@ -254,7 +255,7 @@ const allPosts: WritingPost[] = [
     slug: "decision-model-message-routing",
     href: "/writing/decision-model-message-routing/",
     title: "Routing Agent Messages with a Local Decision Model",
-    searchTitle: "Local Decision Models for Routing Agent Messages: CPU and GPU Comparison",
+    searchTitle: "Local Decision Models for Routing Agent Messages",
     hook: "I tested 11 local decision models for routing the messages of my agent. The best fit, d3-lite, is as accurate as the 8B LLM that was doing this before, and it needs half a second on the CPU.",
     description:
       "11 open decision models compared with an 8B LLM for classifying an agent's messages: accuracy and time on a laptop CPU and GPU, with the data.",
@@ -277,10 +278,10 @@ const allPosts: WritingPost[] = [
     slug: "private-ai-model-deployment-localdeploy",
     href: "/writing/private-ai-model-deployment-localdeploy/",
     title: "Private AI Model Deployment with LocalDeploy",
-    searchTitle: "How to Run Open-Source AI Models Privately on Your Own Computer with LocalDeploy",
+    searchTitle: "How to Run AI Models Privately with LocalDeploy",
     hook: "LocalDeploy finds the open-source models that fit your computer, then downloads and runs the one you pick, privately and for free.",
     description:
-      "Why run AI models locally, what makes it hard (models, quantized versions, memory, engines, settings) and how LocalDeploy handles it: browse, download and run a model with one click, then chat, benchmark or call it through one API address.",
+      "Why run AI models on your own computer, what makes it hard, and how LocalDeploy finds a model that fits, runs it and gives your tools one address.",
     seriesId: "local-ai",
     part: 1,
     status: "published",
@@ -309,10 +310,10 @@ const allPosts: WritingPost[] = [
     slug: "inference-engines-local-ai-models",
     href: "/writing/inference-engines-local-ai-models/",
     title: "Inference Engines for Local AI Models",
-    searchTitle: "llama.cpp, Ollama, vLLM and Strata: Inference Engines for Local AI Models, with Speed Checks",
+    searchTitle: "What llama.cpp, Ollama, vLLM and Strata Are For",
     hook: "llama.cpp, Ollama, vLLM and Strata all run open models on your own computer, but they are made for different jobs. What each one is for, and the settings that made my models up to about 2.4 times faster.",
     description:
-      "What llama.cpp, Ollama, vLLM and Strata are for, how LocalDeploy runs them, where a decision model on the CPU lands against language models, and LocalDeploy's configuration layer: MTP drafting and a saved prompt cache, measured on an RTX 5090.",
+      "Inference engines for local AI models, how LocalDeploy runs them, and how much MTP drafting and a saved prompt cache speed them up on an RTX 5090.",
     seriesId: "local-ai",
     part: 2,
     status: "published",
@@ -332,10 +333,10 @@ const allPosts: WritingPost[] = [
     slug: "177b-moe-model-locally",
     href: "/writing/177b-moe-model-locally/",
     title: "Running a 177B Mixture-of-Experts Model Locally",
-    searchTitle: "Running a 177B Mixture-of-Experts Model Locally on One RTX 5090 with Strata and LocalDeploy",
+    searchTitle: "Running a 177B MoE Model Locally on One RTX 5090",
     hook: "Qwen3.8-Flash-Next is an 84 GB model, and the GPU in my desktop has 32 GB. How it fits, and how it writes faster than the cloud models I compare it with.",
     description:
-      "Why a 177B mixture-of-experts model as a local coding assistant, how it fits a 32 GB GPU with the experts in RAM (Strata through LocalDeploy), how its 165 to 207 tokens per second compare with cloud models, and what it costs.",
+      "How a 177B mixture-of-experts model runs on a 32 GB GPU with its experts in RAM, at 165 to 207 tokens per second, and what it costs.",
     seriesId: "local-ai",
     part: 3,
     status: "published",

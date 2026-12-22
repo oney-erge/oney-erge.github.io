@@ -49,9 +49,28 @@ export type ProjectPage = InfoPage & {
   papers?: string[];
 };
 
-const PAGES_MODIFIED = "2026-12-22T12:40:00-06:00";
+export const PAGES_MODIFIED = "2026-12-22T13:31:00-06:00";
 const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
 export const PAPER_LICENSE = { label: "CC BY 4.0", href: CC_BY };
+
+/** The pages that list the papers and the projects. */
+export const papersOverview = {
+  href: "/papers/",
+  name: "Papers",
+  searchTitle: "Papers on LLM Inference and Hybrid Modeling",
+  description:
+    "Papers by Oney Erge on large language model (LLM) inference, limited GPU memory and hybrid modeling, with PDFs and code for the latest ones.",
+  intro: "My latest papers are on running large language models with less GPU memory and less time. The earlier ones combine physics with data-driven models.",
+};
+
+export const projectsOverview = {
+  href: "/projects/",
+  name: "Projects",
+  searchTitle: "Open-Source AI and Robotics Projects",
+  description:
+    "Open-source projects by Oney Erge: run AI models on your own computer, test robots and agents in simulation, and train segmentation models.",
+  intro: "These are some of the projects I work on in public. All of them are free and open source. I hope they are useful to you in one way or another.",
+};
 
 export const paperPages: PaperPage[] = [
   {
@@ -115,7 +134,7 @@ export const projectPages: ProjectPage[] = [
     slug: "localdeploy",
     href: "/projects/localdeploy/",
     name: "LocalDeploy",
-    searchTitle: "LocalDeploy: Run Local AI Models That Fit Your Computer",
+    searchTitle: "LocalDeploy: Local AI Models That Fit Your PC",
     deck: "LocalDeploy finds the AI models that fit your computer, runs them and connects them to your tools.",
     description:
       "LocalDeploy checks your GPU, RAM and disk, shows which local AI models fit, runs them and connects them to your tools. Free and open source.",
