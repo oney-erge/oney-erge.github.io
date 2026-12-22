@@ -1,0 +1,11 @@
+<section class="col prose" aria-labelledby="h-how">
+  <h2 id="h-how">How It Works</h2>
+  <p>The usual rule keeps on the GPU the weights that save the most data movement. However, a weight that loads while the GPU is still computing adds no delay. A weight that arrives late makes the GPU wait.</p>
+  <p>H6.5 records a real request, replays it with other placements and keeps the one that is expected to finish first. For the request in Figure 1, it keeps the output head on the GPU, which removes a wait of 1.56&nbsp;s in the replay. The code and the results are in <a href="/projects/afterimage/">Afterimage</a>.</p>
+</section>
+<div class="wide block">
+  <figure class="lanes" aria-labelledby="fig-cap">
+    <!-- drawing: schedule-aware-exact-weight-placement head-cap -->
+    <figcaption id="fig-cap"><b>Figure 1.</b> The end of a recorded Llama-3.3-70B request on an RTX&nbsp;5090. Dark marks show GPU computation. The lower timeline is a replay with the output head on the GPU, not a separate measurement.</figcaption>
+  </figure>
+</div>

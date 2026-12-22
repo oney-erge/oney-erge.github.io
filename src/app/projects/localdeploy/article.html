@@ -1,0 +1,40 @@
+<div class="wide block">
+  <figure class="video" aria-labelledby="video-cap">
+    <video autoplay muted loop controls playsinline preload="metadata" poster="/media/localdeploy-tour-poster.webp">
+      <source src="/media/localdeploy-tour.mp4" type="video/mp4">
+      <a href="/media/localdeploy-tour.mp4">Download the video (MP4, 7 MB)</a>
+    </video>
+    <figcaption id="video-cap"><b>Video.</b> From the search for a model to chatting with it (81&nbsp;s, no sound needed).</figcaption>
+    <details class="transcript">
+      <summary>Transcript</summary>
+      <p>Easily run AI models on your own computer. But which model, which size, which quantization, which engine, and will it fit?</p>
+      <p>LocalDeploy finds the model that fits your PC. Search for any model and get results from every source at once. Open one to see which version is right for your PC. If it is too big, you know before you download.</p>
+      <p>Or take the model recommended for your PC. Get &amp; run gets the model and starts it for you. Chat with it right away, compare two models side by side, and run several models at once.</p>
+      <p>Your models are on your own machine: private, with no usage fees, and they work offline. Use them for chat, a coding assistant or your own apps. LocalDeploy works with Ollama and LM Studio, and your apps connect to one address, whatever engine runs the model.</p>
+    </details>
+  </figure>
+</div>
+<section class="col prose" aria-labelledby="h-what">
+  <h2 id="h-what">What It Does</h2>
+  <ul>
+    <li>It reads your GPU, RAM and disk, and shows which versions of a model fit before you download one.</li>
+    <li>It downloads the model you pick and starts it on llama.cpp, Ollama, vLLM or Strata.</li>
+    <li>It gives your tools one address with the OpenAI, Anthropic and Ollama APIs, and one name, such as <code>local/chat</code>. The name stays the same when you change the model behind it.</li>
+    <li>You can chat with a model, compare two of them and benchmark them on your own questions.</li>
+  </ul>
+  <p>I built it for my own research, where my code calls several local models through an API. I made it open source in case it is useful to someone out there.</p>
+</section>
+<section class="col prose" aria-labelledby="h-start">
+  <h2 id="h-start">How to Start</h2>
+  <ol class="procedure">
+    <li><span>Step 1</span><span>Install it with <code>pip install localdeploy</code>. It needs Python 3.11 or newer.</span></li>
+    <li><span>Step 2</span><span>Type <code>localdeploy</code> and press Enter. It opens in your browser. Keep the terminal open while you use it.</span></li>
+    <li><span>Step 3</span><span>Click <b>Start a quick chat</b>, then <b>Get &amp; run</b>. It downloads a small model (about 740&nbsp;MB) and starts it.</span></li>
+    <li><span>Step 4</span><span>Click <b>Open Chat</b> and ask a question.</span></li>
+  </ol>
+  <p>On Windows without Python, download the <a href="https://github.com/oney-erge/LocalDeploy/archive/refs/heads/main.zip">ZIP from GitHub</a>, unzip it and double-click <code>run.bat</code>.</p>
+</section>
+<section class="col prose" aria-labelledby="h-know">
+  <h2 id="h-know">Good to Know</h2>
+  <p>Your prompts and answers stay on your computer. There is no telemetry. The memory estimates are guidance, since the drivers, the context length and other apps change the real use. It is made for your own computer, so do not open it to the internet.</p>
+</section>

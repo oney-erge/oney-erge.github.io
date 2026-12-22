@@ -1,0 +1,37 @@
+<section class="col prose" aria-labelledby="h-how">
+  <h2 id="h-how">How It Works</h2>
+  <p>Afterimage stores the weights compressed without loss and loads them in parts while the GPU computes. For Qwen3-14B, the storage is reduced from 29.5&nbsp;GB to 20.3&nbsp;GB, and the model ran on a laptop GPU with 8&nbsp;GB.</p>
+</section>
+<div class="wide block">
+  <figure class="path" aria-labelledby="path-cap">
+    <!-- drawing: moving-weights-storage-to-gpu path-cap -->
+    <figcaption id="path-cap"><b>Figure 1.</b> The path of the weights on the laptop. The SSD speed was measured, and the other two are specifications.</figcaption>
+  </figure>
+</div>
+<section class="col prose" aria-labelledby="h-fast">
+  <h2 id="h-fast">How Fast It Is</h2>
+  <p>Reading the weights for every token is slow, so expect seconds per token. A small draft model that guesses several tokens for each pass helps the most: 9.2&nbsp;s per token, against 14.3&nbsp;s with Accelerate at about the same GPU memory.</p>
+</section>
+<div class="wide block">
+  <figure class="hbars" aria-labelledby="bars-cap">
+    <div class="hbar-row pick"><div class="hbar-head"><span class="hbar-name">Afterimage with a draft model</span><span class="hbar-value">9.2&nbsp;s, 3.8&nbsp;GB</span></div><div class="hbar-track"><div class="hbar-fill" style="width:28.1%"></div></div></div>
+    <div class="hbar-row llm"><div class="hbar-head"><span class="hbar-name">Hugging Face Accelerate</span><span class="hbar-value">14.3&nbsp;s, 3.8&nbsp;GB</span></div><div class="hbar-track"><div class="hbar-fill" style="width:44%"></div></div></div>
+    <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">Afterimage, some weights kept on the GPU</span><span class="hbar-value">17.4&nbsp;s, 3.9&nbsp;GB</span></div><div class="hbar-track"><div class="hbar-fill" style="width:53.4%"></div></div></div>
+    <div class="hbar-row llm"><div class="hbar-head"><span class="hbar-name">AirLLM</span><span class="hbar-value">26.8&nbsp;s, 1.6&nbsp;GB</span></div><div class="hbar-track"><div class="hbar-fill" style="width:82.5%"></div></div></div>
+    <div class="hbar-row"><div class="hbar-head"><span class="hbar-name">Afterimage, lowest memory</span><span class="hbar-value">32.5&nbsp;s, 1.7&nbsp;GB</span></div><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div></div>
+    <figcaption id="bars-cap"><b>Figure 2.</b> Seconds per token and peak GPU memory for Qwen3-14B on an RTX&nbsp;3080 Laptop GPU. Four prompts with four tokens each, with the weights read from the SSD. Every method gave the same tokens.</figcaption>
+  </figure>
+</div>
+<section class="col prose" aria-labelledby="h-when">
+  <h2 id="h-when">When to Use It</h2>
+  <p>It is for research, evaluation and offline generation, when the original weights matter more than the speed. If the model fits on your GPU, or a quantized version is good enough, another engine is usually faster. <a href="/projects/localdeploy/">LocalDeploy</a> can find one for your computer.</p>
+</section>
+<section class="col prose" aria-labelledby="h-start">
+  <h2 id="h-start">How to Start</h2>
+  <ol class="procedure">
+    <li><span>Step 1</span><span>Get the code with <code>git clone https://github.com/oney-erge/Afterimage.git</code></span></li>
+    <li><span>Step 2</span><span>In the <code>Afterimage</code> folder, type <code>./run.sh</code>, or double-click <code>run.bat</code> on Windows. The first run installs what it needs, and then it opens in your browser.</span></li>
+    <li><span>Step 3</span><span>For a first test, open a second terminal in the same folder and type <code>.venv/bin/afterimage quickstart</code> (on Windows, <code>.venv\Scripts\afterimage.exe quickstart</code>). It downloads a small model (about 2&nbsp;GB), generates text and measures it on your computer.</span></li>
+  </ol>
+  <p>It works with the dense Qwen, Llama and Mistral models. On Windows, WSL2 is the better tested way to use an NVIDIA GPU.</p>
+</section>

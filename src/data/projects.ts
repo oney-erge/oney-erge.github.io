@@ -27,6 +27,8 @@ export type Project = {
   /** A page of this site that runs the project in the browser, and the text of its link. */
   demo?: string;
   demoLabel?: string;
+  /** Slug of its page under /projects/ (src/data/pages.ts), if it has one. */
+  page?: string;
 };
 
 export const projects: Project[] = [
@@ -47,6 +49,7 @@ export const projects: Project[] = [
   },
   {
     slug: "afterimage-full-precision-llm-inference",
+    page: "afterimage",
     name: "Afterimage",
     repo: "Afterimage",
     field: "Inference systems",
@@ -58,6 +61,7 @@ export const projects: Project[] = [
   },
   {
     slug: "localdeploy-local-ai-models",
+    page: "localdeploy",
     name: "LocalDeploy",
     repo: "LocalDeploy",
     field: "Local AI",
