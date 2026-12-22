@@ -3,13 +3,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { getPaperPage, getProjectPage, pageImagePath, PAPER_LICENSE, type PaperPage, type ProjectPage } from "@/data/pages";
+import { getPaperPage, getProjectPage, pageImagePath, PAPER_LICENSE, papersOverview, projectsOverview, type PaperPage, type ProjectPage } from "@/data/pages";
 import { FEED_ALTERNATES, SITE } from "@/data/site";
 import { getWritingPost } from "@/data/writing";
 import { PostFigures } from "../writing/_shared/post-figures";
 import { SiteFooter, SiteHeader } from "../writing/_shared/site-shell";
 import article from "../writing/_shared/article-page.module.css";
 import "../writing/_shared/article.css";
+import { breadcrumbList } from "./breadcrumb";
 import { CopyButton } from "./copy-button";
 import styles from "./info-page.module.css";
 
@@ -29,16 +30,9 @@ function readBody(folder: string) {
 
 type Item = Record<string, unknown>;
 
-/** The items a page describes to search engines, with its place under the homepage. */
-function JsonLd({ url, name, items }: { url: string; name: string; items: Item[] }) {
-  const breadcrumb = {
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Oney Erge", item: `${SITE}/` },
-      { "@type": "ListItem", position: 2, name, item: url },
-    ],
-  };
-  const data = { "@context": "https://schema.org", "@graph": [...items, breadcrumb] };
+/** The items a page describes to search engines, with its place on the site. */
+function JsonLd({ parent, page, name, items }: { parent: { name: string; href: string }; page: { href: string }; name: string; items: Item[] }) {
+  const data = { "@context": "https://schema.org", "@graph": [...items, breadcrumbList(parent, { name, href: page.href })] };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
@@ -121,7 +115,7 @@ function Cards({ id, title, cards }: { id: string; title: string; cards: Card[] 
   );
 }
 
-function Shell({ trail, children }: { trail: ReactNode; children: ReactNode }) {
+export function Shell({ trail, children }: { trail: ReactNode; children: ReactNode }) {
   return (
     <>
       <SiteHeader skipTo="#post-root" skipLabel="Skip to content" />
@@ -155,9 +149,10 @@ export function PaperPageView({ slug }: { slug: string }) {
 }`;
 
   return (
-    <Shell trail={<><a href="/#research">Research</a> <span aria-hidden="true">/</span> Preprint</>}>
+    <Shell trail={<><a href={papersOverview.href}>{papersOverview.name}</a> <span aria-hidden="true">/</span> Preprint</>}>
       <JsonLd
-        url={url}
+        parent={papersOverview}
+        page={paper}
         name={paper.title}
         items={[{
           "@type": "ScholarlyArticle",
@@ -212,9 +207,10 @@ export function ProjectPageView({ slug }: { slug: string }) {
   const body = readBody(`projects/${slug}`);
   const video = project.video;
   return (
-    <Shell trail={<><a href="/#work">Projects</a> <span aria-hidden="true">/</span> {project.field}</>}>
+    <Shell trail={<><a href={projectsOverview.href}>{projectsOverview.name}</a> <span aria-hidden="true">/</span> {project.field}</>}>
       <JsonLd
-        url={url}
+        parent={projectsOverview}
+        page={project}
         name={project.name}
         items={[{
           "@id": `${url}#project`,

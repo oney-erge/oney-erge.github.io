@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { FEED_ALTERNATES, SITE } from "@/data/site";
+import { breadcrumbList } from "../../_pages/breadcrumb";
 import { getSeries, getSeriesParts, getWritingPost, shareImagePath, type WritingPost } from "@/data/writing";
 import { ArticleToc, type TocItem } from "./article-toc";
 import { PostFigures } from "./post-figures";
@@ -118,8 +119,7 @@ export function ArticlePage({ slug, about }: { slug: string; about: string[] }) 
   const series = getSeries(post.seriesId);
   const canonical = `${SITE}${post.href}`;
   const html = readArticle(slug);
-  const schema = {
-    "@context": "https://schema.org",
+  const articleSchema = {
     "@type": "TechArticle",
     "@id": `${canonical}#article`,
     headline: post.title,
@@ -152,6 +152,10 @@ export function ArticlePage({ slug, about }: { slug: string; about: string[] }) 
           },
         }
       : {}),
+  };
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [articleSchema, breadcrumbList({ name: "Writing", href: "/writing/" }, { name: post.title, href: post.href })],
   };
 
   return (

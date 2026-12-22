@@ -6,6 +6,7 @@ import { ProjectVisual } from "@/components/project-visual";
 import { WritingByMonth } from "@/components/writing-timeline";
 import { paperPages, projectPages } from "@/data/pages";
 import { projects, type Project } from "@/data/projects";
+import { earlierPapers } from "@/data/publications";
 import { SITE_MODIFIED, SITE_PUBLISHED, SITE_YEAR } from "@/data/site";
 import { writingPosts } from "@/data/writing";
 import styles from "./page.module.css";
@@ -149,24 +150,7 @@ const educationSchools = [
 const papers = [
   // The papers with a page of their own on this site, newest first.
   ...paperPages.map((paper) => ({ year: paper.scholarDate.slice(0, 4), venue: "Preprint, Zenodo", title: paper.title, href: paper.href })),
-  {
-    year: "2022",
-    venue: "JNGSE",
-    title: "Combining physics-based and data-driven modeling in well construction: Hybrid fluid dynamics modeling",
-    href: "https://doi.org/10.1016/j.jngse.2021.104348",
-  },
-  {
-    year: "2022",
-    venue: "Energies",
-    title: "Well Construction Action Planning and Automation through Finite-Horizon Sequential Decision-Making",
-    href: "https://doi.org/10.3390/en15165776",
-  },
-  {
-    year: "2021",
-    venue: "Energies",
-    title: "Optimization of Flow Rate and Pipe Rotation Speed Considering Effective Cuttings Transport Using Data-Driven Models",
-    href: "https://doi.org/10.3390/en14051484",
-  },
+  ...earlierPapers,
 ];
 
 const patents = [
@@ -382,7 +366,10 @@ export default function Home() {
             <p>These are some of the projects I work on in public. I hope they are useful to you in one way or another.</p>
           </header>
           <ol className={styles.projectGrid}>{projects.map((project) => <ProjectCard key={project.repo} project={project} />)}</ol>
-          <a className={styles.textLink} href={GITHUB} target="_blank" rel="noreferrer">More on GitHub <Arrow /></a>
+          <p className={styles.textLinks}>
+            <Link className={styles.textLink} href="/projects/">All projects as a list <Arrow /></Link>
+            <a className={styles.textLink} href={GITHUB} target="_blank" rel="noreferrer">More on GitHub <Arrow /></a>
+          </p>
         </section>
 
         <section className={`${styles.section} ${styles.writing}`} id="writing" aria-labelledby="writing-heading">
@@ -439,6 +426,7 @@ export default function Home() {
                 <li key={paper.title}><a href={paper.href} {...(paper.href.startsWith("/") ? {} : { target: "_blank", rel: "noreferrer" })}><span>{paper.year}</span><div><strong>{paper.title}</strong><p>{paper.venue}</p></div><Arrow /></a></li>
               ))}
             </ol>
+            <Link className={styles.textLink} href="/papers/">Papers, with PDFs and code <Arrow /></Link>
           </div>
           <div className={styles.researchGroup}>
             <div className={styles.researchGroupHeader}>

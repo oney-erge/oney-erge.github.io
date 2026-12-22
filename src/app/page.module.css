@@ -396,6 +396,12 @@
   margin-top: 1.25rem;
 }
 
+.textLinks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.75rem;
+}
+
 .timeline {
   width: 100%;
   list-style: none;

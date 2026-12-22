@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { pageImagePath, paperPages, projectPages } from "@/data/pages";
+import { PAGES_MODIFIED, pageImagePath, paperPages, papersOverview, projectPages, projectsOverview } from "@/data/pages";
 import { SITE, SITE_MODIFIED } from "@/data/site";
 import { shareImagePath, writingPosts } from "@/data/writing";
 
@@ -25,6 +25,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    ...[papersOverview, projectsOverview].map((page) => ({
+      url: `${SITE}${page.href}`,
+      lastModified: PAGES_MODIFIED,
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    })),
     ...[...paperPages, ...projectPages].map((page) => ({
       ...("video" in page && page.video
         ? { videos: [{ title: page.video.name, description: page.video.description, thumbnail_loc: `${SITE}${page.video.poster}`, content_loc: `${SITE}${page.video.src}` }] }
