@@ -1,15 +1,15 @@
 :root {
-  --page: #f7f7f4;
+  --page: #f8f9fb;
   --surface: #ffffff;
-  --surface-muted: #efefeb;
-  --ink: #15161a;
-  --ink-soft: #343741;
-  --muted: #626771;
-  --faint: #696e77;
-  --line: #deded8;
-  --line-strong: #b9bbc0;
-  --accent: #3158c8;
-  --accent-soft: #edf1ff;
+  --surface-muted: #eef1f5;
+  --ink: #0f1722;
+  --ink-soft: #2e3846;
+  --muted: #58636f;
+  --faint: #646f7c;
+  --line: #e0e5eb;
+  --line-strong: #b4bdc8;
+  --accent: #004488;
+  --accent-soft: #e8eff7;
   --type-label: 0.8125rem;
   --type-small: 0.92rem;
   --type-body: 1.02rem;

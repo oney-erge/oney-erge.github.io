@@ -67,11 +67,11 @@ export const writingSeries: WritingSeries[] = [
   },
   {
     id: "speculative-decoding",
-    title: "Speculative Decoding for Streamed LLM Inference",
+    title: "Speculative Decoding for LLM Inference",
     collectionLabel: "Speculative decoding",
     itemLabel: "Article",
     description:
-      "Two articles on using draft models to reduce expensive target-model passes.",
+      "Three articles on using draft models to reduce expensive target-model passes.",
   },
   {
     id: "decision-models",
@@ -225,6 +225,29 @@ const allPosts: WritingPost[] = [
       metric: "3 choices",
       caption: "In every speculative decoder",
       note: "Draft source, length, and shape",
+    },
+  },
+  {
+    slug: "speculative-decoding-pard-tree",
+    href: "/writing/speculative-decoding-pard-tree/",
+    title: "Speculative Decoding with PARD and a Tree",
+    searchTitle: "PARD with a Draft Tree: Faster LLMs, No Training",
+    hook: "PARD is a small public draft model from AMD. With a tree of its guesses, Qwen3 8B ran about 3.8 times as fast as without a draft, with no training.",
+    description:
+      "A tree of PARD's guesses is 24 to 32% faster than a chain on five Qwen3 and Llama 3 models, and about 3.8 times as fast as no draft on an RTX 5090.",
+    seriesId: "speculative-decoding",
+    part: 3,
+    status: "published",
+    datePublished: "2026-12-22T08:00:00-06:00",
+    dateModified: "2026-12-22T08:00:00-06:00",
+    dateLabel: "December 22, 2026",
+    readingTime: "3 min read",
+    tags: ["Speculative decoding", "PARD", "Token trees"],
+    cover: {
+      label: "PARD with a tree",
+      metric: "3.8×",
+      caption: "Qwen3 8B · against no draft",
+      note: "101 to 388 tokens/s on an RTX 5090",
     },
   },
   {

@@ -149,6 +149,12 @@ const papers = [
   {
     year: "2026",
     venue: "Preprint, Zenodo",
+    title: "Tree-Based Speculative Decoding With a Reusable Parallel Draft Model",
+    href: "https://doi.org/10.5281/zenodo.25511609",
+  },
+  {
+    year: "2026",
+    venue: "Preprint, Zenodo",
     title: "Schedule-Aware Exact Weight Placement for Large Language Models with Limited GPU Memory",
     href: "https://doi.org/10.5281/zenodo.23322525",
   },
@@ -443,14 +449,21 @@ export default function Home() {
           </div>
           <div className={styles.researchGroup}>
             <div className={styles.researchGroupHeader}>
-              <div><h3>Patents</h3><p>Eight selected grants</p></div>
+              <h3>Patents</h3>
               <a href={PATENTS} target="_blank" rel="noreferrer">Patent profile <Arrow /></a>
             </div>
-            <ol className={`${styles.paperList} ${styles.patentList}`}>
-              {patents.map((patent) => (
-                <li key={patent.number}><a href={patent.href} target="_blank" rel="noreferrer"><span>{patent.number}</span><div><strong>{patent.title}</strong><p>{patent.role}</p></div><Arrow /></a></li>
+            <div className={styles.patents}>
+              {["Lead inventor", "Co-inventor"].map((role) => (
+                <section key={role} aria-label={`Patents as ${role.toLowerCase()}`}>
+                  <h4>{role}</h4>
+                  <ul>
+                    {patents.filter((patent) => patent.role === role).map((patent) => (
+                      <li key={patent.number}><a href={patent.href} target="_blank" rel="noreferrer">{patent.title}<span>{patent.number}</span></a></li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ol>
+            </div>
           </div>
         </section>
 

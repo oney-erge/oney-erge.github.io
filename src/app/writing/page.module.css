@@ -28,13 +28,13 @@
 .headerInner,
 .page,
 .footer {
-  width: min(calc(100% - 3rem), 54rem);
+  width: min(calc(100% - 3rem), 72rem);
   margin-inline: auto;
 }
 
 .headerInner {
   display: flex;
-  min-height: 4.5rem;
+  min-height: 4rem;
   align-items: center;
   justify-content: space-between;
 }
@@ -66,8 +66,13 @@
 }
 
 .header nav .active {
-  color: #fff;
-  background: var(--ink);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.header nav .active:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .hero {
@@ -75,8 +80,8 @@
 }
 
 .hero h1 {
-  font-size: clamp(2.2rem, 4vw, 2.8rem);
-  font-weight: 640;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 680;
   line-height: 0.98;
   letter-spacing: -0.05em;
 }
@@ -121,7 +126,7 @@
   .headerInner,
   .page,
   .footer {
-    width: min(calc(100% - 2rem), 54rem);
+    width: min(calc(100% - 2rem), 72rem);
   }
 
   .hero {
@@ -135,8 +140,13 @@
 }
 
 @media (max-width: 580px) {
-  .header nav a:not(:first-child) {
-    display: none;
+  .header nav {
+    gap: 0;
+  }
+
+  .header nav a {
+    padding-inline: 0.5rem;
+    font-size: 0.8rem;
   }
 
   .hero h1 {

@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Oney Erge is an applied AI researcher, engineer, and inventor with 8 US patents, building agent systems, local AI inference, and robotics simulation.",
     start_url: "/",
     display: "browser",
-    background_color: "#f7f7f4",
-    theme_color: "#f7f7f4",
+    background_color: "#f8f9fb",
+    theme_color: "#f8f9fb",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/media/icon-192.png", sizes: "192x192", type: "image/png" },

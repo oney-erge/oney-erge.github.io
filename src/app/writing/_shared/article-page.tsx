@@ -4,6 +4,7 @@ import path from "node:path";
 import type { Metadata } from "next";
 import { FEED_ALTERNATES, SITE, SITE_YEAR } from "@/data/site";
 import { getSeries, getSeriesParts, getWritingPost, shareImagePath, type WritingPost } from "@/data/writing";
+import { ArticleToc, type TocItem } from "./article-toc";
 import { PostFigures } from "./post-figures";
 import "./article.css";
 import styles from "./article-page.module.css";
@@ -21,6 +22,14 @@ function videoTranscript(html: string) {
   return [...block.matchAll(/<p>([\s\S]*?)<\/p>/g)]
     .map((match) => match[1].replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").trim())
     .join(" ");
+}
+
+/** The sections of a post, from the ids of its h2 headings. */
+function articleSections(html: string): TocItem[] {
+  return [...html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map((match) => ({
+    id: match[1],
+    label: match[2].replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").trim(),
+  }));
 }
 
 export function articleMetadata(slug: string, keywords: string[]): Metadata {
@@ -66,7 +75,7 @@ function SeriesBar({ post }: { post: WritingPost }) {
   const collection = series.collectionLabel;
   return (
     <nav className={styles.seriesBar} aria-label={`${series.title}, part ${post.part} of ${parts.length}`}>
-      <span className={styles.seriesName}>{collection} · {post.part} of {parts.length}</span>
+      <span className={styles.seriesName}><a href="/writing/">Writing</a> <span aria-hidden="true">/</span> {collection}</span>
       <span className={styles.seriesParts}>
         {parts.map((part) => <PartLink key={part.slug} post={part} current={part.slug === post.slug} />)}
       </span>
@@ -166,12 +175,14 @@ export function ArticlePage({ slug, about }: { slug: string; about: string[] }) 
       </header>
 
       <main className={styles.main}>
-        <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/writing/">Writing</a>
-        </nav>
-        <SeriesBar post={post} />
-        <div dangerouslySetInnerHTML={{ __html: html }} />
-        <SeriesFooter post={post} />
+        <div className={styles.layout}>
+          <div className={styles.column}>
+            <SeriesBar post={post} />
+            <div dangerouslySetInnerHTML={{ __html: html }} />
+            <SeriesFooter post={post} />
+          </div>
+          <ArticleToc items={articleSections(html)} />
+        </div>
         <PostFigures />
       </main>
 

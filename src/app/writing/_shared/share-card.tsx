@@ -14,12 +14,12 @@ const geistRegular = readFileSync(path.join(fontDir, "Geist-Regular.ttf"));
 const geistSemiBold = readFileSync(path.join(fontDir, "Geist-SemiBold.ttf"));
 
 const colors = {
-  page: "#f7f7f4",
+  page: "#f8f9fb",
   ink: "#15161a",
   muted: "#626771",
-  line: "#deded8",
-  accent: "#3158c8",
-  panel: "#0d1d3d",
+  line: "#e0e5eb",
+  accent: "#004488",
+  panel: "#003366",
   panelLabel: "#9fb7ec",
   panelText: "#d7e2f8",
 };
