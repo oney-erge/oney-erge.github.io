@@ -345,7 +345,7 @@ export default function Home() {
             <h1>Oney Erge</h1>
             <p className={styles.subtitle}>Applied AI and Physics, Research and Engineering</p>
             <ul className={styles.profileFacts} aria-label="Profile facts">
-              <li>PhD, UT Austin</li><li>32+ papers</li><li>8 patents</li><li>800+ citations</li><li>Houston, Texas</li>
+              <li>PhD, UT Austin</li><li>32+ papers</li><li>8 patents</li><li>900+ citations</li><li>Houston, Texas</li>
             </ul>
             <nav className={styles.profileIcons} aria-label="Professional profiles">
               <ProfileIconLink href={GITHUB} label="Oney Erge on GitHub"><GitHubIcon /></ProfileIconLink>
@@ -417,7 +417,7 @@ export default function Home() {
             <h2 id="research-heading">Research</h2>
           </header>
           <dl className={styles.researchStats}>
-            <div><dt>800+</dt><dd>Citations</dd></div><div><dt>32+</dt><dd>Publications</dd></div><div><dt>15</dt><dd>h-index</dd></div><div><dt>8</dt><dd>US patents</dd></div>
+            <div><dt>900+</dt><dd>Citations</dd></div><div><dt>32+</dt><dd>Publications</dd></div><div><dt>16</dt><dd>h-index</dd></div><div><dt>8</dt><dd>US patents</dd></div>
           </dl>
           <div className={styles.researchGroup}>
             <div className={styles.researchGroupHeader}><h3>Selected publications</h3><a href={SCHOLAR} target="_blank" rel="noreferrer">Google Scholar <Arrow /></a></div>

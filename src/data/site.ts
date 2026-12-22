@@ -18,7 +18,7 @@ export const FEED_ALTERNATES = {
  * rejected as an invalid datetime. Update these when the content changes.
  */
 export const SITE_PUBLISHED = "2026-08-24T20:58:54-05:00";
-export const SITE_MODIFIED = "2026-12-22T13:31:00-06:00";
+export const SITE_MODIFIED = "2026-12-22T14:57:00-06:00";
 
 /**
  * Footer copyright year, derived from SITE_MODIFIED instead of the build
