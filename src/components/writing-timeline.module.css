@@ -84,8 +84,8 @@
   gap: 0.9rem;
   align-items: center;
   margin-inline: -0.6rem;
-  padding: 0.58rem 0.6rem;
-  border-radius: 0.4rem;
+  padding: 0.68rem 0.6rem;
+  border-radius: 0.6rem;
   transition: background 140ms ease;
 }
 
@@ -120,7 +120,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--ink);
-  font-size: 0.98rem;
+  font-size: 1.05rem;
   font-weight: 580;
   line-height: 1.45;
   letter-spacing: -0.01em;
@@ -145,8 +145,8 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.5;
+  font-size: 0.97rem;
+  line-height: 1.55;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -164,10 +164,10 @@
   white-space: nowrap;
 }
 
-.tag[data-series="local-ai"] { --tag: #2f4fb5; }
-.tag[data-series="small-gpus"] { --tag: #0b6e5a; }
-.tag[data-series="speculative-decoding"] { --tag: #8a5208; }
-.tag[data-series="decision-models"] { --tag: #6a3fb0; }
+.tag[data-series="local-ai"] { --tag: #004488; }
+.tag[data-series="small-gpus"] { --tag: #7a5800; }
+.tag[data-series="speculative-decoding"] { --tag: #a03c4e; }
+.tag[data-series="decision-models"] { --tag: #8b2c63; }
 
 /* The Writing page: longer rows with the summary, the tag at the top. */
 .detailed .row {
@@ -186,7 +186,7 @@
 
 .detailed .rowTitle {
   display: inline;
-  font-size: 1.04rem;
+  font-size: 1.15rem;
   white-space: normal;
 }
 

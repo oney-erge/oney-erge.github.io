@@ -63,3 +63,4 @@ next-env.d.ts
 !/src/app/writing/private-ai-model-deployment-localdeploy/
 !/src/app/writing/inference-engines-local-ai-models/
 !/src/app/writing/177b-moe-model-locally/
+!/src/app/writing/speculative-decoding-pard-tree/
