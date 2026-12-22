@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { HomepageSectionNav } from "@/components/homepage-section-nav";
 import { ProjectVisual } from "@/components/project-visual";
 import { WritingByMonth } from "@/components/writing-timeline";
+import { paperPages, projectPages } from "@/data/pages";
 import { projects, type Project } from "@/data/projects";
 import { SITE_MODIFIED, SITE_PUBLISHED, SITE_YEAR } from "@/data/site";
 import { writingPosts } from "@/data/writing";
@@ -146,18 +147,8 @@ const educationSchools = [
 ];
 
 const papers = [
-  {
-    year: "2026",
-    venue: "Preprint, Zenodo",
-    title: "Tree-Based Speculative Decoding With a Reusable Parallel Draft Model",
-    href: "https://doi.org/10.5281/zenodo.25511609",
-  },
-  {
-    year: "2026",
-    venue: "Preprint, Zenodo",
-    title: "Schedule-Aware Exact Weight Placement for Large Language Models with Limited GPU Memory",
-    href: "https://doi.org/10.5281/zenodo.23322525",
-  },
+  // The papers with a page of their own on this site, newest first.
+  ...paperPages.map((paper) => ({ year: paper.scholarDate.slice(0, 4), venue: "Preprint, Zenodo", title: paper.title, href: paper.href })),
   {
     year: "2022",
     venue: "JNGSE",
@@ -331,6 +322,7 @@ function JobLogo({ kind }: { kind: string }) {
 }
 
 function ProjectCard({ project }: { project: Project }) {
+  const page = projectPages.find((item) => item.slug === project.page);
   return (
     <li id={`project-${project.slug}`}>
       <article className={styles.projectCard}>
@@ -344,6 +336,7 @@ function ProjectCard({ project }: { project: Project }) {
           <p className={styles.projectSummary}>{project.detail}</p>
           {project.replay && <a className={styles.projectReplay} href={project.replay} target="_blank" rel="noreferrer">{project.replayLabel ?? "Watch recorded replay"} <Arrow /></a>}
           {project.demo && <a className={styles.projectReplay} href={project.demo} target="_blank" rel="noreferrer">{project.demoLabel ?? "Try the recorded demo"} <Arrow /></a>}
+          {page && <Link className={styles.projectReplay} href={page.href}>About {project.name} and how to start</Link>}
           <ul className={styles.projectTags} aria-label={`${project.name} technologies`}>
             {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
           </ul>
@@ -443,7 +436,7 @@ export default function Home() {
             <div className={styles.researchGroupHeader}><h3>Selected publications</h3><a href={SCHOLAR} target="_blank" rel="noreferrer">Google Scholar <Arrow /></a></div>
             <ol className={styles.paperList}>
               {papers.map((paper) => (
-                <li key={paper.title}><a href={paper.href} target="_blank" rel="noreferrer"><span>{paper.year}</span><div><strong>{paper.title}</strong><p>{paper.venue}</p></div><Arrow /></a></li>
+                <li key={paper.title}><a href={paper.href} {...(paper.href.startsWith("/") ? {} : { target: "_blank", rel: "noreferrer" })}><span>{paper.year}</span><div><strong>{paper.title}</strong><p>{paper.venue}</p></div><Arrow /></a></li>
               ))}
             </ol>
           </div>

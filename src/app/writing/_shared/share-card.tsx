@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ImageResponse } from "next/og";
-import { getSeries, getWritingPost } from "@/data/writing";
+import { getSeries, getWritingPost, type WritingPost } from "@/data/writing";
 
-/* The social preview card for one article (og:image), drawn at build time from the
-   post's title and its cover figure in src/data/writing.ts. Geist is the site's own
+/* The social preview card of a post, a paper or a project (og:image), drawn at build time from
+   its title and its cover figure in src/data. Geist is the site's own
    typeface; the TTFs and their OFL license sit in ./fonts. */
 
 export const shareCardSize = { width: 1200, height: 630 };
@@ -27,10 +27,13 @@ const colors = {
 export function renderShareCard(slug: string) {
   const post = getWritingPost(slug);
   const series = getSeries(post.seriesId);
-  const kicker = `${series.collectionLabel} · ${series.itemLabel} ${post.part}`;
-  const titleSize = post.title.length > 48 ? 58 : 66;
+  return renderCard({ kicker: `${series.collectionLabel} · ${series.itemLabel} ${post.part}`, title: post.title, cover: post.cover });
+}
+
+export function renderCard({ kicker, title, cover }: { kicker: string; title: string; cover: WritingPost["cover"] }) {
+  const titleSize = title.length > 80 ? 46 : title.length > 64 ? 52 : title.length > 48 ? 58 : 66;
   // The cover figure must stay on one line; shrink long ones (e.g. "2.3 GB/s", "3 choices") to fit the panel.
-  const metric = post.cover.metric;
+  const metric = cover.metric;
   const metricSize = metric.length <= 4 ? 96 : metric.length <= 6 ? 80 : metric.length <= 8 ? 66 : 58;
 
   return new ImageResponse(
@@ -71,7 +74,7 @@ export function renderShareCard(slug: string) {
                 letterSpacing: -2,
               }}
             >
-              {post.title}
+              {title}
             </div>
           </div>
           <div
@@ -96,7 +99,7 @@ export function renderShareCard(slug: string) {
                 textTransform: "uppercase",
               }}
             >
-              {post.cover.label}
+              {cover.label}
             </div>
             <div
               style={{
@@ -112,10 +115,10 @@ export function renderShareCard(slug: string) {
               {metric}
             </div>
             <div style={{ display: "flex", marginTop: 18, color: colors.panelText, fontSize: 24, lineHeight: 1.3 }}>
-              {post.cover.caption}
+              {cover.caption}
             </div>
             <div style={{ display: "flex", marginTop: 6, color: colors.panelLabel, fontSize: 20, lineHeight: 1.3 }}>
-              {post.cover.note}
+              {cover.note}
             </div>
           </div>
         </div>

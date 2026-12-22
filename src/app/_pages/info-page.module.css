@@ -1,0 +1,114 @@
+/* What the paper and project pages add to the article layout. */
+.layout {
+  /* No section list beside these short pages. */
+  grid-template-columns: minmax(0, 56rem);
+  padding-bottom: 3rem;
+}
+
+/* A paper's title is longer than a post's. */
+.layout .paperTitle {
+  font-size: clamp(1.8rem, 3.9vw, 2.6rem);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.layout .author {
+  margin-top: 1.1rem;
+}
+
+.author a:first-child {
+  color: var(--ink);
+}
+
+.author a:hover {
+  color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.5rem 0 0;
+}
+
+.actions a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0.5rem 1.15rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.actions a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.actions a:first-child {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.actions a:first-child:hover {
+  background: #003366;
+}
+
+.actions a:focus-visible,
+.copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.layout section.abstract {
+  padding-top: 0.4rem;
+}
+
+/* The abstract is one long paragraph, so it is set a little smaller than the text around it. */
+.layout section.abstract p {
+  font-size: 1rem;
+  line-height: 1.62;
+}
+
+.copy {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.15rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  font: 650 0.95rem/1 var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.copy:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.cards {
+  padding-top: 3rem;
+}
+
+.cards > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.cards a {
+  align-content: start;
+}
+
+@media (max-width: 700px) {
+  .cards > div {
+    grid-template-columns: 1fr;
+  }
+}

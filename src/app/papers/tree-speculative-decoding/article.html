@@ -1,0 +1,11 @@
+<section class="col prose" aria-labelledby="h-how">
+  <h2 id="h-how">How It Works</h2>
+  <p>A small draft model guesses the next tokens and the large model checks them together. Normally the guesses are checked as a chain, and one wrong guess discards everything after it. A tree keeps the other likely guesses as well.</p>
+  <p>This way, more tokens are usually accepted in each pass. The draft model is PARD, which is public and works for several sizes of the same model family, such as Qwen3&nbsp;8B, 4B and 1.7B. Both parts are existing work, and the paper combines them. The test bench is in <a href="/projects/afterimage/">Afterimage</a>.</p>
+</section>
+<div class="wide block">
+  <figure class="lanes" aria-labelledby="fig-cap">
+    <!-- drawing: speculative-decoding-pard-tree speed-cap -->
+    <figcaption id="fig-cap"><b>Figure 1.</b> Generation speed on an RTX&nbsp;5090 with 400 test prompts, one at a time. The percentages are the gain of the tree over the chain.</figcaption>
+  </figure>
+</div>

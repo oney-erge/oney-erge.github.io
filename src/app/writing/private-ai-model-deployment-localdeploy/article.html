@@ -9,7 +9,7 @@
 <p>The main benefits are:</p>
 <ul><li>Your prompts, files and answers stay on your computer.</li><li>There is no token cost and no subscription.</li><li>It works offline, and the model does not change unless you change it.</li></ul>
 <p>There are thousands of open models, and each one is published in many quantized versions (Q4_K_M, Q8_0, etc.), i.e. compressed copies with different sizes, speeds and quality. The version has to <a href="/writing/llm-memory-requirements-consumer-gpu/">fit your GPU memory and RAM</a>. Then an engine such as llama.cpp <a class="cite" href="#ref-3">[3]</a>, Ollama or vLLM has to be installed and set up.</p>
-<p>I built <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a> for my own research <a class="cite" href="#ref-4">[4]</a>, where my code calls several local models through an API. It reads the GPU, RAM and disk of the computer and makes these decisions. I made it open source in case it is useful to someone out there.</p>
+<p>I built <a href="/projects/localdeploy/">LocalDeploy</a> for my own research <a class="cite" href="#ref-4">[4]</a>, where my code calls several local models through an API. It reads the GPU, RAM and disk of the computer and makes these decisions. I made it open source in case it is useful to someone out there.</p>
 </div>
 <section class="col prose" aria-labelledby="h-what">
 <h2 id="h-what">What LocalDeploy Does</h2>
@@ -131,7 +131,7 @@ print(reply.choices[0].message.content)</code></pre>
       <li id="ref-1"><span>O. Erge, <a href="https://github.com/oney-erge/LocalDeploy">LocalDeploy</a>; the first run is reported in <a href="https://github.com/oney-erge/LocalDeploy/pull/137">pull request 137</a>.</span></li>
       <li id="ref-2"><span>Qwen team, Qwen3.5&nbsp;0.8B, as the <a href="https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF">Q4_K_M GGUF file from Unsloth</a>, Hugging Face.</span></li>
       <li id="ref-3"><span><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, ggml-org.</span></li>
-      <li id="ref-4"><span>O. Erge. 2026. “<a href="https://doi.org/10.5281/zenodo.23322525">Schedule-Aware Exact Weight Placement for Large Language Models with Limited GPU Memory</a>.” Preprint, Zenodo. doi:10.5281/zenodo.23322525.</span></li>
+      <li id="ref-4"><span>O. Erge. 2026. “<a href="/papers/weight-placement/">Schedule-Aware Exact Weight Placement for Large Language Models with Limited GPU Memory</a>.” Preprint, Zenodo. <a href="https://doi.org/10.5281/zenodo.23322525">doi:10.5281/zenodo.23322525</a>.</span></li>
     </ol>
   </section>
 </article>

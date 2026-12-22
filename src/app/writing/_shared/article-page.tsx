@@ -1,11 +1,11 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- static GitHub Pages navigation */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
-import { FEED_ALTERNATES, SITE, SITE_YEAR } from "@/data/site";
+import { FEED_ALTERNATES, SITE } from "@/data/site";
 import { getSeries, getSeriesParts, getWritingPost, shareImagePath, type WritingPost } from "@/data/writing";
 import { ArticleToc, type TocItem } from "./article-toc";
 import { PostFigures } from "./post-figures";
+import { SiteFooter, SiteHeader } from "./site-shell";
 import "./article.css";
 import styles from "./article-page.module.css";
 
@@ -160,19 +160,7 @@ export function ArticlePage({ slug, about }: { slug: string; about: string[] }) 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
       />
-      <a className={styles.skipLink} href="#post-root">Skip to article</a>
-
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <a className={styles.brand} href="/">Oney Erge</a>
-          <nav aria-label="Primary navigation">
-            <a href="/writing/">Writing</a>
-            <a href="/#work">Projects</a>
-            <a href="/#research">Research</a>
-            <a href="/#contact">Contact</a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader skipTo="#post-root" skipLabel="Skip to article" />
 
       <main className={styles.main}>
         <div className={styles.layout}>
@@ -186,11 +174,7 @@ export function ArticlePage({ slug, about }: { slug: string; about: string[] }) 
         <PostFigures />
       </main>
 
-      <footer className={styles.footer}>
-        <a className={styles.brand} href="/">Oney Erge</a>
-        <p>Applied AI and physics, research and engineering.</p>
-        <p>© {SITE_YEAR} Oney Erge</p>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
