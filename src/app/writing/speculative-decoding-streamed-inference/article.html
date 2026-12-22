@@ -1,33 +1,18 @@
 <article class="post" id="post-root">
-  <header class="col hero">
+<header class="col hero">
     <h1>How Speculative Decoding Speeds Up Inference</h1>
-    <p class="deck">A small draft model guesses the next tokens and the large model checks them in one pass, with the same output. On my laptop with an 8&nbsp;GB GPU, it made streamed Qwen3-14B almost twice as fast, from 17.4 to 9.2&nbsp;s per generated token.</p>
-    <div class="byline"><span>Oney Erge</span><time datetime="2026-10-14">October 14, 2026</time><span>6 min read</span></div>
+    <p class="deck">A small draft model guesses the next tokens and the large model checks them in one pass, with the same output. On my laptop, it made streamed Qwen3-14B almost twice as fast.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-10-14">October 14, 2026</time><span>3 min read</span></div>
   </header>
-
-  <div class="col prose">
-    <p><strong>Speculative decoding</strong> makes a large language model generate text faster without changing its answer. A small draft model guesses the next few tokens, and the large model (the target) checks all of them in one pass and keeps only the tokens it would have chosen itself <a class="cite" href="#ref-1">[1]</a>. Its main benefits are:</p>
-    <ul>
-      <li>the same output as the target model alone (token for token with greedy decoding);</li>
-      <li>fewer passes of the target model, so less time per answer token;</li>
-      <li>no training, since the draft only needs the same tokenizer.</li>
-    </ul>
-    <p>I tested it on streamed inference with Afterimage, my research project for running large models on GPUs with limited memory <a class="cite" href="#ref-5">[5]</a>, <a class="cite" href="#ref-6">[6]</a>. There, most of the weights of Qwen3-14B are read from storage again in every pass (explained in <a href="/writing/llm-memory-requirements-consumer-gpu/">How to Run a 14B Model on an 8 GB GPU</a>), so on my laptop a pass takes about 20&nbsp;s and every pass that a right guess saves is about 20&nbsp;s saved.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-draft">
-    <h2 id="h-draft">Drafting and checking tokens</h2>
-    <p>In the following, the target model is Qwen3-14B and the draft model is Qwen3-0.6B from the same family <a class="cite" href="#ref-4">[4]</a>, which stays on the GPU and uses about 1.3&nbsp;GB of its memory.</p>
-    <p>For a fixed draft length k, one round works as follows:</p>
-    <ol class="procedure">
-      <li><span>1</span><span class="stepbody">The draft model proposes k tokens.</span></li>
-      <li><span>2</span><span class="stepbody">The target model checks all k positions in one pass.</span></li>
-      <li><span>3</span><span class="stepbody">The matching tokens are kept from the start of the draft, and at the first mismatch the target model's own token replaces the draft token and the rest of the draft is discarded.</span></li>
-    </ol>
-    <p>Therefore, a pass of the target model produces between 1 and k&nbsp;+&nbsp;1 tokens. Table 1 shows a simple example with a four-token draft, where one pass adds three answer tokens.</p>
-  </section>
-
-  <div class="col block">
+<div class="col prose">
+<p>Qwen3-14B does not fit on my laptop GPU, so most of its weights are read from storage again in every pass. A pass takes about 20&nbsp;s. Speculative decoding saves some of these passes without changing the answer.</p>
+<p>I tested it with Afterimage, my research project for running large models on GPUs with limited memory <a class="cite" href="#ref-3">[3]</a>, <a class="cite" href="#ref-4">[4]</a>.</p>
+</div>
+<section class="col prose" aria-labelledby="h-draft">
+<h2 id="h-draft">Drafting and Checking Tokens</h2>
+<p>A small draft model guesses the next few tokens, and the large model (the target) checks all of them in one pass <a class="cite" href="#ref-1">[1]</a>. The matching tokens are kept. At the first mismatch, the target model's own token replaces the draft token and the rest of the draft is discarded (Table 1).</p>
+</section>
+<div class="col block">
     <p class="tcap"><b>Table 1.</b> One round of speculative decoding with k&nbsp;=&nbsp;4 draft tokens, simple example. The tokens are illustrative.</p>
     <div class="tablewrap">
       <table class="responsive-table">
@@ -42,54 +27,34 @@
       </table>
     </div>
   </div>
-
-  <div class="col prose">
-    <p>Without speculation, the same three tokens would need three passes of the target model, i.e. about a minute instead of about 20&nbsp;s on my laptop.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-exact">
-    <h2 id="h-exact">The same output as the large model alone</h2>
-    <p>With greedy decoding, every kept token is the target model's own top choice for the same preceding text, so the draft only changes how many passes of the target model are needed and the answer stays the same.</p>
-    <p>With sampling, there is no single choice to compare a draft token with. Instead, speculative sampling accepts a draft token with a probability that depends on the scores of both models, and after a rejection the replacement is sampled from a corrected distribution. Leviathan et al. and Chen et al. showed that the tokens generated this way follow the target model's own distribution exactly <a class="cite" href="#ref-1">[1]</a>.</p>
-    <p>Note that checking several positions in parallel can change the order of floating-point operations, so the output tokens with and without speculation were compared in every run instead of assuming they match.</p>
-  </section>
-
-  <section class="col prose" aria-labelledby="h-perpass">
-    <h2 id="h-perpass">Tokens per pass and time per token</h2>
-    <p>The number of tokens a pass produces depends on how often the draft is right. If the target model accepts every draft token with the same probability, independently of the others, the expected number of tokens per pass is <a class="cite" href="#ref-1">[1]</a>:</p>
-    <div class="equation" role="group" aria-label="Equation 1">
-      <math display="block"><mi>E</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>&#x2212;</mo><msup><mi>&#x3B1;</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow><mrow><mn>1</mn><mo>&#x2212;</mo><mi>&#x3B1;</mi></mrow></mfrac></math>
-      <span class="eqn">(1)</span>
-    </div>
-    <p class="where">where &#x3B1; is the acceptance rate (the fraction of draft tokens that the target model accepts) and k is the number of draft tokens per round.</p>
-    <p>Figure 1 plots Eq. (1) for drafts of 4 and 8 tokens.</p>
-  </section>
-
-  <div class="col block">
+<div class="col prose">
+<p>Without speculation, the same three tokens would need three passes, i.e. about a minute instead of about 20&nbsp;s on my laptop.</p>
+<p>No training is needed, since the draft model only has to use the same tokenizer. I used Qwen3-0.6B, which is from the same family <a class="cite" href="#ref-2">[2]</a>.</p>
+</div>
+<section class="col prose" aria-labelledby="h-exact">
+<h2 id="h-exact">The Same Output as the Large Model Alone</h2>
+<p>With greedy decoding, every kept token is the target model's own top choice, so the answer stays the same. With sampling, draft tokens are accepted with a probability that keeps the target model's own distribution <a class="cite" href="#ref-1">[1]</a>.</p>
+<p>Note that checking several positions in parallel can change the order of floating-point operations. Therefore, I compared the output tokens with and without speculation in every run.</p>
+</section>
+<section class="col prose" aria-labelledby="h-perpass">
+<h2 id="h-perpass">How Long the Draft Should Be</h2>
+<p>A longer draft pays off only when the draft is usually right. When half of the draft tokens are accepted, drafting 8 tokens instead of 4 adds almost nothing. When 90% are accepted, it adds about 2 tokens per pass (Figure 1).</p>
+</section>
+<div class="col block">
     <figure class="lanes" aria-labelledby="perpass-cap">
       <svg class="fit" viewBox="0 0 540 300" role="img" aria-label="Expected tokens per pass against the acceptance rate. With 4 draft tokens the curve rises from about 1.9 at 0.5 to about 4.5 at 0.95; with 8 draft tokens it rises from 2.0 to about 7.4. The curves separate only above an acceptance rate of about 0.7."><text class="ch-axis" x="54" y="16">tokens per pass</text><line class="c-grid" x1="64" y1="250.0" x2="470" y2="250.0"/><text class="ch-axis" x="54" y="254.0" text-anchor="end">1</text><line class="c-grid" x1="64" y1="214.0" x2="470" y2="214.0"/><text class="ch-axis" x="54" y="218.0" text-anchor="end">2</text><line class="c-grid" x1="64" y1="178.0" x2="470" y2="178.0"/><text class="ch-axis" x="54" y="182.0" text-anchor="end">3</text><line class="c-grid" x1="64" y1="142.0" x2="470" y2="142.0"/><text class="ch-axis" x="54" y="146.0" text-anchor="end">4</text><line class="c-grid" x1="64" y1="106.0" x2="470" y2="106.0"/><text class="ch-axis" x="54" y="110.0" text-anchor="end">5</text><line class="c-grid" x1="64" y1="70.0" x2="470" y2="70.0"/><text class="ch-axis" x="54" y="74.0" text-anchor="end">6</text><line class="c-grid" x1="64" y1="34.0" x2="470" y2="34.0"/><text class="ch-axis" x="54" y="38.0" text-anchor="end">7</text><text class="ch-axis" x="64.0" y="270" text-anchor="middle">0.5</text><text class="ch-axis" x="154.2" y="270" text-anchor="middle">0.6</text><text class="ch-axis" x="244.4" y="270" text-anchor="middle">0.7</text><text class="ch-axis" x="334.7" y="270" text-anchor="middle">0.8</text><text class="ch-axis" x="424.9" y="270" text-anchor="middle">0.9</text><text class="ch-axis" x="470" y="292" text-anchor="end">acceptance rate &#x3B1;</text><polyline class="ch-k4" points="64.0,216.2 109.1,210.0 154.2,203.0 199.3,195.1 244.4,186.2 289.6,176.2 334.7,165.0 379.8,152.5 424.9,138.6 470.0,123.1"/><polyline class="ch-k8" points="64.0,214.1 109.1,206.4 154.2,196.9 199.3,185.3 244.4,170.8 289.6,152.8 334.7,130.2 379.8,101.6 424.9,65.5 470.0,19.8"/><text class="ch-k8-t" x="478.0" y="24.8">k = 8</text><text class="ch-k4-t" x="478.0" y="128.1">k = 4</text></svg>
       <figcaption id="perpass-cap"><b>Figure 1.</b> Expected tokens per pass of the target model from Eq. (1), for drafts of 4 and 8 tokens. Drafting 8 tokens instead of 4 pays off mainly when the draft is usually right.</figcaption>
     </figure>
   </div>
-
-  <div class="col prose">
-    <p>As shown in Figure 1, a longer draft pays off only when the draft is usually right. At an acceptance rate of 0.5, drafting 8 tokens instead of 4 adds almost nothing, while at 0.9 it adds about 2 tokens per pass of the target model.</p>
-    <p>Then, the time per generated token follows from the time of a target pass and the time of drafting:</p>
-    <div class="equation" role="group" aria-label="Equation 2">
-      <math display="block"><msub><mi>t</mi><mtext>token</mtext></msub><mo>&#x2248;</mo><mfrac><mrow><msub><mi>t</mi><mtext>pass</mtext></msub><mo>+</mo><mi>k</mi><mspace width="0.15em"></mspace><msub><mi>t</mi><mtext>draft</mtext></msub></mrow><mi>E</mi></mfrac></math>
-      <span class="eqn">(2)</span>
-    </div>
-    <p class="where">where t<sub>pass</sub> is the time of one pass of the target model with the draft tokens included, and t<sub>draft</sub> is the time the draft model needs for one token.</p>
-    <p>On my laptop, t<sub>pass</sub> is about 20&nbsp;s and t<sub>draft</sub> is tens of milliseconds <a class="cite" href="#ref-5">[5]</a>, so the time of drafting is negligible compared with a target pass. When the target model fits on the GPU, a pass takes much less time and drafting and checking become a larger share of the work.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-measured">
-    <h2 id="h-measured">Fixed speculation measured on my laptop</h2>
-    <p>Afterimage <a class="cite" href="#ref-5">[5]</a> uses <strong>fixed speculation</strong>, i.e. the draft model always proposes k&nbsp;=&nbsp;8 tokens. I ran it on my laptop (RTX 3080 Laptop GPU with 8&nbsp;GB) with 4 short prompts, 4 generated tokens each and greedy decoding. The page cache was cleared before every run, so the weights had to be read from storage every time.</p>
-    <p>With the draft model on the GPU, 2.7&nbsp;GB was left for the target model, and the whole run reached a measured PyTorch peak of 3.8&nbsp;GB.</p>
-  </section>
-
-  <div class="wide block">
+<details class="col closer"><summary>The formula behind Figure 1 <span>Optional</span></summary><div class="prose"><p>If every draft token is accepted with the same probability, independently of the others, the expected number of tokens per pass is <a class="cite" href="#ref-1">[1]</a>:</p><div class="equation" role="group" aria-label="Equation 1">
+      <math display="block"><mi>E</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>&#x2212;</mo><msup><mi>&#x3B1;</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow><mrow><mn>1</mn><mo>&#x2212;</mo><mi>&#x3B1;</mi></mrow></mfrac></math>
+      <span class="eqn">(1)</span>
+    </div><p class="where">where &#x3B1; is the acceptance rate (the fraction of draft tokens that the target model accepts) and k is the number of draft tokens per round.</p></div></details>
+<section class="col prose" aria-labelledby="h-measured">
+<h2 id="h-measured">Measured on My Laptop</h2>
+<p>I ran 4 short prompts with 4 generated tokens each on the RTX 3080 Laptop GPU with 8&nbsp;GB. The draft model always proposed 8 tokens. The page cache was cleared before every run, so the weights had to be read from storage every time.</p>
+</section>
+<div class="wide block">
     <figure class="lanes" aria-labelledby="spec-cap">
       <div class="scroll fig-wide"><svg viewBox="0 0 800 210" role="img" aria-label="Without speculation, four passes of the target model produce four tokens in 67 seconds. With fixed speculation, the draft model proposes eight tokens and one pass of the target model keeps the four that were needed, in 22 seconds.">
         <text class="tl-row" x="0" y="56">Without speculation</text>
@@ -109,16 +74,11 @@
         <text class="c-text" x="190" y="200" text-anchor="middle">0</text><text class="c-text" x="350" y="200" text-anchor="middle">20 s</text><text class="c-text" x="510" y="200" text-anchor="middle">40 s</text><text class="c-text" x="670" y="200" text-anchor="middle">60 s</text>
       </svg></div>
       <svg class="fig-narrow fit" viewBox="0 0 340 196" role="img" aria-label="Without speculation, four passes of the target model produce four tokens in 67 seconds. With fixed speculation, the draft model proposes eight tokens and one pass of the target model keeps the four that were needed, in 22 seconds."><text class="tl-row" x="0" y="14">Without speculation</text><text class="c-text" x="0" y="30">4 GB plan, 3.9 GB peak</text><text class="tl-note" x="340" y="30" text-anchor="end">67 s</text><rect class="tl-blue" x="0.0" y="38" width="77.2" height="30" rx="3"/><text class="tl-in2" x="39.5" y="58">pass 1</text><rect class="tl-blue" x="79.2" y="38" width="77.2" height="30" rx="3"/><text class="tl-in2" x="118.7" y="58">pass 2</text><rect class="tl-blue" x="158.4" y="38" width="77.2" height="30" rx="3"/><text class="tl-in2" x="197.9" y="58">pass 3</text><rect class="tl-blue" x="237.6" y="38" width="77.2" height="30" rx="3"/><text class="tl-in2" x="277.1" y="58">pass 4</text><line class="tl-done" x1="316.8" y1="34" x2="316.8" y2="72"/><text class="tl-row" x="0" y="96">Fixed speculation</text><text class="c-text" x="0" y="112">8-token draft, 3.8 GB peak</text><rect class="tl-orange" x="0" y="120" width="8" height="30" rx="2"/><rect class="tl-blue" x="10" y="120" width="93.4" height="30" rx="3"/><text class="tl-in2" x="56.7" y="140">1 pass</text><line class="tl-done" x1="103.4" y1="116" x2="103.4" y2="154"/><text class="tl-note" x="111.4" y="140">22 s, 4 tokens</text><line class="c-grid" x1="0" y1="168" x2="340" y2="168"/><text class="c-text" x="0.0" y="184" text-anchor="start">0</text><text class="c-text" x="94.0" y="184" text-anchor="middle">20 s</text><text class="c-text" x="188.0" y="184" text-anchor="middle">40 s</text><text class="c-text" x="282.0" y="184" text-anchor="middle">60 s</text></svg>
-      <figcaption id="spec-cap"><b>Figure 2.</b> Generating the 4 answer tokens for the gold prompt with Qwen3-14B on my laptop. Without speculation, Afterimage needs one pass per token. With fixed speculation, the draft model proposes 8 tokens and one pass keeps the 4 that were needed. Both totals are measured <a class="cite" href="#ref-5">[5]</a>; the equal passes and the length of the draft bar are simplified.</figcaption>
+      <figcaption id="spec-cap"><b>Figure 2.</b> Generating the 4 answer tokens for the gold prompt with Qwen3-14B on my laptop. Without speculation, Afterimage needs one pass per token. With fixed speculation, the draft model proposes 8 tokens and one pass keeps the 4 that were needed. Both totals are measured <a class="cite" href="#ref-3">[3]</a>; the equal passes and the length of the draft bar are simplified.</figcaption>
     </figure>
   </div>
-
-  <div class="col prose">
-    <p>The results of the four prompts are given in Table 2, where the request time also includes reading the prompt (the prefill).</p>
-  </div>
-
-  <div class="col block">
-    <p class="tcap"><b>Table 2.</b> Fixed speculation with Qwen3-14B as the target model and Qwen3-0.6B as the draft model, k&nbsp;=&nbsp;8, on the RTX 3080 Laptop GPU. Each prompt generated 4 tokens with greedy decoding and a cleared page cache. Passes counts the passes of the target model; without speculation, every prompt needs 4. Source: Afterimage results <a class="cite" href="#ref-5">[5]</a>.</p>
+<div class="col block">
+    <p class="tcap"><b>Table 2.</b> Fixed speculation with Qwen3-14B as the target model and Qwen3-0.6B as the draft model, k&nbsp;=&nbsp;8, on the RTX 3080 Laptop GPU. Each prompt generated 4 tokens with greedy decoding and a cleared page cache. Passes counts the passes of the target model; without speculation, every prompt needs 4. Source: Afterimage results <a class="cite" href="#ref-3">[3]</a>.</p>
     <div class="tablewrap">
       <table class="responsive-table">
         <thead><tr><th scope="col">Prompt</th><th scope="col">Answer</th><th scope="col" class="num">Passes</th><th scope="col" class="num">Request time</th></tr></thead>
@@ -131,34 +91,21 @@
       </table>
     </div>
   </div>
-
-  <div class="col prose">
-    <p>Two of the prompts finished in a single pass of the target model, since the draft guessed the whole answer. The code prompt needed three passes because the draft disagreed with the target model more often.</p>
-    <p>Across the four prompts, fixed speculation took <strong>9.2&nbsp;s per generated token</strong> at a 3.8&nbsp;GB peak, against 17.4&nbsp;s at 3.9&nbsp;GB for the 4&nbsp;GB Afterimage plan without speculation. This is almost twice as fast with the same GPU memory. Every prompt produced the same output tokens in both runs, as expected with greedy decoding.</p>
-    <p>In a later run with 8 generated tokens, fixed speculation averaged about 4.6&nbsp;s per token <a class="cite" href="#ref-5">[5]</a>, because the time of the prefill is shared by more tokens in a longer answer.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-cost">
-    <h2 id="h-cost">GPU memory required by the draft model</h2>
-    <p>The draft model occupies about 1.3&nbsp;GB during the whole run, which leaves less GPU memory for the weights of the target model. Together with the minimum the target model needs, this configuration requires about 3&nbsp;GB, so it cannot go as low as AirLLM's 1.6&nbsp;GB operating point <a class="cite" href="#ref-5">[5]</a>.</p>
-    <p>It should be noted that the gain depends on the prompt and that these answers were short. Also, a fixed policy proposes 8 tokens even when the draft is going poorly (adaptive draft lengths are tested in <a href="/writing/speculative-decoding-variants/">Speculative Decoding: Draft Models, Draft Length and Trees</a>).</p>
-  </section>
-
-  <section class="col prose" aria-labelledby="h-conc">
-    <h2 id="h-conc">Why it helps here</h2>
-    <p>In streamed inference a draft token costs milliseconds while a pass of the target model costs about 20&nbsp;s, and on my laptop speculative decoding made Qwen3-14B almost twice as fast with the same output and a similar GPU peak.</p>
-    <p>For a streamed model, a small draft model from the same family is therefore worth trying first, if about 1.3&nbsp;GB of GPU memory can be spared for it.</p>
-  </section>
-
-  <section class="col prose refs-section" aria-labelledby="h-refs">
+<div class="col prose">
+<p>Two of the prompts finished in a single pass, since the draft guessed the whole answer. Across the four prompts, a generated token took 9.2&nbsp;s against 17.4&nbsp;s without speculation. This is almost twice as fast with about the same GPU memory (3.8 against 3.9&nbsp;GB) and the same output tokens.</p>
+</div>
+<section class="col prose" aria-labelledby="h-cost">
+<h2 id="h-cost">What It Costs</h2>
+<p>The draft model occupies about 1.3&nbsp;GB of GPU memory during the whole run. Also, the gain depends on the prompt, and these answers were short.</p>
+<p>If you can spare this memory, a small draft model from the same family is worth trying first for a streamed model. Other ways to draft are in <a href="/writing/speculative-decoding-variants/">Speculative Decoding: Draft Models, Draft Length and Trees</a>.</p>
+</section>
+<section class="col prose refs-section" aria-labelledby="h-refs">
     <h2 id="h-refs">References</h2>
     <ol class="refs">
       <li id="ref-1"><span>Speculative decoding and speculative sampling: Y. Leviathan, M. Kalman, and Y. Matias. 2023. “<a href="https://arxiv.org/abs/2211.17192">Fast Inference from Transformers via Speculative Decoding</a>,” ICML 2023; C. Chen et al. 2023. “<a href="https://arxiv.org/abs/2302.01318">Accelerating Large Language Model Decoding with Speculative Sampling</a>,” arXiv:2302.01318.</span></li>
-      <li id="ref-2"><span>M. Stern, N. Shazeer, and J. Uszkoreit. 2018. “<a href="https://arxiv.org/abs/1811.03115">Blockwise Parallel Decoding for Deep Autoregressive Models</a>,” NeurIPS 2018.</span></li>
-      <li id="ref-3"><span>R. Svirschevski et al. 2024. “<a href="https://arxiv.org/abs/2406.02532">SpecExec: Massively Parallel Speculative Decoding for Interactive LLM Inference on Consumer Devices</a>,” NeurIPS 2024.</span></li>
-      <li id="ref-4"><span>Qwen Team. 2025. <a href="https://arxiv.org/abs/2505.09388"><i>Qwen3 Technical Report</i></a>. Model cards: <a href="https://huggingface.co/Qwen/Qwen3-14B">Qwen/Qwen3-14B</a> and <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen/Qwen3-0.6B</a>.</span></li>
-      <li id="ref-5"><span>O. Erge, <a href="https://github.com/oney-erge/Afterimage">Afterimage</a>. Method and results in <a href="https://github.com/oney-erge/Afterimage/blob/main/docs/HOW_IT_WORKS.md"><code>docs/HOW_IT_WORKS.md</code></a>; raw runs in <a href="https://github.com/oney-erge/Afterimage/blob/main/results/2026-08-21_bounded_qwen3-14b_rtx3080_run1.json"><code>results/2026-08-21_bounded_qwen3-14b_rtx3080_run1.json</code></a> and <a href="https://github.com/oney-erge/Afterimage/blob/main/results/2026-08-22_h18_rollback_cached_spec_qwen3-14b_rtx3080_l2.json">the 8-token run</a>.</span></li>
-      <li id="ref-6"><span>O. Erge. 2026. “<a href="https://doi.org/10.5281/zenodo.23322525">Schedule-Aware Exact Weight Placement for Large Language Models with Limited GPU Memory</a>.” Preprint, Zenodo. doi:10.5281/zenodo.23322525.</span></li>
+      <li id="ref-2"><span>Qwen Team. 2025. <a href="https://arxiv.org/abs/2505.09388"><i>Qwen3 Technical Report</i></a>. Model cards: <a href="https://huggingface.co/Qwen/Qwen3-14B">Qwen/Qwen3-14B</a> and <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen/Qwen3-0.6B</a>.</span></li>
+      <li id="ref-3"><span>O. Erge, <a href="https://github.com/oney-erge/Afterimage">Afterimage</a>. Method and results in <a href="https://github.com/oney-erge/Afterimage/blob/main/docs/HOW_IT_WORKS.md"><code>docs/HOW_IT_WORKS.md</code></a>; raw runs in <a href="https://github.com/oney-erge/Afterimage/blob/main/results/2026-08-21_bounded_qwen3-14b_rtx3080_run1.json"><code>results/2026-08-21_bounded_qwen3-14b_rtx3080_run1.json</code></a> and <a href="https://github.com/oney-erge/Afterimage/blob/main/results/2026-08-22_h18_rollback_cached_spec_qwen3-14b_rtx3080_l2.json">the 8-token run</a>.</span></li>
+      <li id="ref-4"><span>O. Erge. 2026. “<a href="https://doi.org/10.5281/zenodo.23322525">Schedule-Aware Exact Weight Placement for Large Language Models with Limited GPU Memory</a>.” Preprint, Zenodo. doi:10.5281/zenodo.23322525.</span></li>
     </ol>
   </section>
 </article>

@@ -1,17 +1,16 @@
 <article class="post" id="post-root">
-  <header class="col hero">
+<header class="col hero">
     <h1>How H6.5 Optimizes Weight Placement</h1>
     <p class="deck">H6.5 chooses where to keep model weights so the GPU spends less time waiting for them. The weights themselves remain unchanged.</p>
-    <div class="byline"><span>Oney Erge</span><time datetime="2026-10-14">October 14, 2026</time><span>5 min read</span><span>3 min video</span></div>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-10-14">October 14, 2026</time><span>3 min read</span><span>3 min video</span></div>
   </header>
-
-  <div class="wide block">
+<div class="wide block">
     <figure class="video" aria-labelledby="video-cap">
       <video controls preload="metadata" playsinline poster="/media/h65-explainer-poster.jpg">
         <source src="/media/h65-explainer-3min.mp4" type="video/mp4">
         <a href="/media/h65-explainer-3min.mp4">Download the 3-minute video (MP4, 16 MB)</a>
       </video>
-      <figcaption id="video-cap"><b>Video overview.</b> I used Claude Code to create this video from the paper. <a href="/media/h65-explainer-1min.mp4">Short version (1 min)</a>.</figcaption>
+      <figcaption id="video-cap"><b>Video overview.</b>  <a href="/media/h65-explainer-1min.mp4">Short version (1 min)</a>.</figcaption>
       <details class="transcript">
         <summary>Transcript</summary>
         <p>Llama-3.3-70B needs about 141 GB for its weights. An RTX 5090 has 32 GB. So how do you run a model that does not fit on the GPU?</p>
@@ -27,23 +26,15 @@
       </details>
     </figure>
   </div>
-
-  <div class="col prose">
-    <p>Llama-3.3-70B needs about 141&nbsp;GB for its BF16 weights. My paper tests how to place them across storage, RAM, and GPU memory on a 32&nbsp;GB RTX 5090 <a class="cite" href="#ref-1">[1]</a>. The implementation and results are in Afterimage <a class="cite" href="#ref-2">[2]</a>.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-decision">
-    <h2 id="h-decision">What H6.5 optimizes</h2>
-    <p>Each weight tensor, such as an attention matrix, can stay compressed or uncompressed on the SSD, unpacked in RAM, or unpacked on the GPU. H6.5 searches for a placement that reduces request time within fixed memory budgets. The model still computes its layers in order.</p>
-    <p>The main experiment allows 8&nbsp;GB of GPU memory, including 5.2&nbsp;GB for persistent weights, and 16&nbsp;GB of RAM. With 723 tensors, testing every possible placement live is impractical.</p>
-  </section>
-
-  <section class="col prose" aria-labelledby="h-payoff">
-    <h2 id="h-payoff">Why timing matters</h2>
-    <p>A data-movement rule favors tensors that save the most transfer bytes per byte of memory. Offloading systems such as FlexGen and Accelerate also consider memory capacity and data movement <a class="cite" href="#ref-3">[3]</a> <a class="cite" href="#ref-4">[4]</a>. H6.5 considers when those transfers occur: loading that overlaps computation may add no delay, while a late load makes the GPU wait (Figure&nbsp;1).</p>
-  </section>
-
-  <div class="wide block">
+<div class="col prose">
+<p>When a model does not fit on the GPU, some of its weights have to wait in RAM or on the SSD. H6.5, the method in my paper <a class="cite" href="#ref-1">[1]</a>, chooses which ones, so that the GPU waits less.</p>
+<p>I tested it mainly with Llama-3.3-70B, which needs about 141&nbsp;GB for its weights, on a 32&nbsp;GB RTX 5090. The code and the results are in Afterimage <a class="cite" href="#ref-2">[2]</a>.</p>
+</div>
+<section class="col prose" aria-labelledby="h-payoff">
+<h2 id="h-payoff">Why Timing Matters</h2>
+<p>A data-movement rule keeps the weights that save the most transfer for the memory they use. Systems such as FlexGen and Accelerate also consider data movement <a class="cite" href="#ref-3">[3]</a> <a class="cite" href="#ref-4">[4]</a>. However, loading that overlaps computation may add no delay, while a late load makes the GPU wait (Figure 1).</p>
+</section>
+<div class="wide block">
     <figure class="lanes" aria-labelledby="same-cap">
       <div class="scroll fig-wide"><svg viewBox="0 0 800 232" role="img" aria-label="Three timelines. As placed and with the blue layer kept on the GPU, the GPU waits 2 seconds and finishes at 8 seconds. With the gold layer kept on the GPU, there is no wait and it finishes at 6 seconds.">
         <defs><pattern id="wait-hatch-4a" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" class="tl-wait-bg"/><rect width="3" height="8" class="tl-wait-fg"/></pattern></defs>
@@ -86,12 +77,10 @@
       <figcaption id="same-cap"><b>Figure 1.</b> An illustrative example with equal-size layers. Keeping the blue layer on the GPU saves no time because its loading overlaps computation. Keeping the gold layer removes a 2&nbsp;s wait.</figcaption>
     </figure>
   </div>
-
-  <div class="col prose">
-    <p>In a recorded Llama request, the data-movement placement left the 2.1&nbsp;GB output head compressed on the SSD. Reading and unpacking it after the last decoder layer made the GPU wait <strong>1.56&nbsp;s</strong> (Figure&nbsp;2).</p>
-  </div>
-
-  <div class="wide block">
+<div class="col prose">
+<p>In a recorded Llama request, the data-movement rule left the 2.1&nbsp;GB output head on the SSD. It is needed after the last layer, and the GPU waited <strong>1.56&nbsp;s</strong> for it (Figure 2).</p>
+</div>
+<div class="wide block">
     <figure class="lanes" aria-labelledby="head-cap">
       <div class="scroll fig-wide"><svg viewBox="0 0 760 250" role="img" aria-label="End of one recorded request. With the data-movement placement, the output head is read for 1.25 seconds and unpacked for 0.31 seconds after the last layer, and the GPU is idle for 1.56 seconds. Replayed with the head on the GPU, the request finishes 1.56 seconds earlier.">
         <defs><pattern id="wait-hatch-4b" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" class="tl-wait-bg"/><rect width="3" height="8" class="tl-wait-fg"/></pattern></defs>
@@ -113,29 +102,16 @@
       <figcaption id="head-cap"><b>Figure 2.</b> End of a recorded Llama-3.3-70B request on the RTX 5090 <a class="cite" href="#ref-1">[1]</a>. Dark marks show GPU computation. The lower timeline predicts the effect of keeping the head on the GPU; it is a replay, not a separate measurement.</figcaption>
     </figure>
   </div>
-
-  <div class="col prose">
-    <p>H6.5 evaluates whole placements rather than always pinning the output head. In laptop tests, it kept the head in RAM and rearranged attention and feed-forward tensors instead.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-replay">
-    <h2 id="h-replay">How the search works</h2>
-    <p>H6.5 records reads, unpacking, copies, and computation in real requests, including which events must finish before others can start. It then estimates alternative placements by substituting measured preparation times and replaying those dependencies:</p>
-    <div class="equation" role="group" aria-label="Equation 1">
-      <math display="block"><msub><mi>c</mi><mi>j</mi></msub><mo>=</mo><msub><mi>d</mi><mi>j</mi></msub><mo>+</mo><munder><mo movablelimits="false">max</mo><mrow><mi>k</mi><mo>&#x2208;</mo><mtext>pred</mtext><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></munder><msub><mi>c</mi><mi>k</mi></msub><mo>,</mo><mspace width="1.2em"></mspace><mover><mi>T</mi><mo>&#x5E;</mo></mover><mo>=</mo><munder><mo movablelimits="false">max</mo><mi>j</mi></munder><msub><mi>c</mi><mi>j</mi></msub></math>
-      <span class="eqn">(1)</span>
-    </div>
-    <p class="where">Each event finishes at c<sub>j</sub>: its duration d<sub>j</sub> plus the latest finish among its predecessors, pred(j). The last event determines the predicted request time T̂.</p>
-    <p>The search improves several feasible starting placements step by step, using a replay score that penalizes unstable predictions. The selected placement is frozen before live tests on new requests.</p>
-    <p>Preparing this Llama placement took about <strong>9 minutes</strong>, including <strong>3.4&nbsp;s to score 1,817 placements</strong>. This is a setup cost, not an extra cost per request. Preparation is repeated when changes to the model, hardware, workload, or budget require a new placement.</p>
-  </section>
-
-  <section class="col prose" aria-labelledby="h-changed">
-    <h2 id="h-changed">What the placement changed</h2>
-    <p>H6.5 changed the placement of <strong>198 of 723 tensors</strong>, freeing GPU space for the output head (Figure&nbsp;3). Both plans are predicted to read about 78&nbsp;GB from storage per pass; their timing differs.</p>
-  </section>
-
-  <div class="wide block">
+<section class="col prose" aria-labelledby="h-replay">
+<h2 id="h-replay">How the Search Works</h2>
+<p>H6.5 records the reads, copies and computation in real requests, including which of them must finish before others can start. Then it replays them with other placements to estimate the request time of each one.</p>
+<p>Preparing the Llama placement took about 9 minutes, including 3.4&nbsp;s to score 1,817 placements. This is a setup cost, and it is repeated only when the model, hardware, workload or memory budget changes enough to need a new placement.</p>
+</section>
+<section class="col prose" aria-labelledby="h-changed">
+<h2 id="h-changed">What the Placement Changed</h2>
+<p>H6.5 changed the placement of <strong>198 of 723 tensors</strong>, which made room for the output head on the GPU (Figure 3). Both placements are predicted to read about 78&nbsp;GB from storage per pass, so the difference is in the timing.</p>
+</section>
+<div class="wide block">
     <figure class="place" aria-labelledby="place-cap">
       <div class="place-row"><span class="place-name">Data-movement rule</span><div class="place-bar"><span class="seg rest" style="flex: 5.103">334 tensors, 5.10&nbsp;GB</span></div></div>
       <div class="place-row"><span class="place-name">H6.5</span><div class="place-bar"><span class="seg head" style="flex: 2.101">output head, 2.10&nbsp;GB</span><span class="seg rest" style="flex: 3.022">143 tensors, 3.02&nbsp;GB</span></div></div>
@@ -147,13 +123,11 @@
       <figcaption id="place-cap"><b>Figure 3.</b> GPU-resident Llama weights under the same budgets. Counts come from the frozen placement files <a class="cite" href="#ref-2">[2]</a>.</figcaption>
     </figure>
   </div>
-
-  <section class="col prose" aria-labelledby="h-results">
-    <h2 id="h-results">Measured results</h2>
-    <p>Table&nbsp;1 compares H6.5 with the data-movement rule (traffic control) and a rule ranking each tensor by preparation time saved per byte of memory (greedy control).</p>
-  </section>
-
-  <div class="table-block block">
+<section class="col prose" aria-labelledby="h-results">
+<h2 id="h-results">Measured Results</h2>
+<p>I compared H6.5 with the data-movement rule, and with a rule that ranks each tensor by the preparation time it saves for its size.</p>
+</section>
+<div class="table-block block">
     <p class="tcap"><b>Table 1.</b> H6.5 against two placement rules, using one-token requests with the same engine and budgets <a class="cite" href="#ref-1">[1]</a>.</p>
     <div class="tablewrap">
       <table class="responsive-table">
@@ -168,22 +142,15 @@
     </div>
     <p class="table-note">Peak extra GPU memory is measured above pre-run use. Request time includes prompt processing. Rounds use matched requests in random method order, preserving the released weights. Qwen&apos;s latency difference was within run-to-run variation.</p>
   </div>
-
-  <div class="col prose">
-    <p>Keeping the output head ready avoids its temporary GPU allocation, helping explain the lower peak memory. Across three repeat studies on new prompts (35 rounds), pooled request time was about 18% lower than traffic and 15% lower than greedy. Memory was lower in every round; latency gains varied by session.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-limits">
-    <h2 id="h-limits">Limits</h2>
-    <p>The evaluation covers two machines, mainly with one-token requests. Replay estimates guide the search; Table&nbsp;1 reports live measurements.</p>
-    <p>In an exploratory 32-token Qwen3-14B test, the one-token placement was slower than streaming all weights from the SSD. A follow-up placement with no host-resident weights was faster on new prompts, consistent with preserving more operating-system file cache. Replay does not model this cache.</p>
-  </section>
-
-  <div class="col prose">
-    <p><a href="/writing/speculative-decoding-streamed-inference/">Next: how speculative decoding reduces target-model passes.</a></p>
-  </div>
-
-  <section class="col prose refs-section" aria-labelledby="h-refs">
+<div class="col prose">
+<p>In three repeat studies on new prompts (35 rounds), the request time was about 18% lower than with the first rule and 15% lower than with the second. The memory was lower in every round, but the time gains varied by session.</p>
+</div>
+<section class="col prose" aria-labelledby="h-limits">
+<h2 id="h-limits">Limits</h2>
+<p>I tested two machines, mainly with one-token requests. In a 32-token test with Qwen3-14B, the one-token placement was slower than streaming all of the weights from the SSD. A placement with no weights in RAM was faster there, which is consistent with leaving more RAM for the file cache.</p>
+<p>Another way to wait less is to need fewer passes, as in <a href="/writing/speculative-decoding-streamed-inference/">How Speculative Decoding Speeds Up Inference</a>.</p>
+</section>
+<section class="col prose refs-section" aria-labelledby="h-refs">
     <h2 id="h-refs">References</h2>
     <ol class="refs">
       <li id="ref-1"><span>O. Erge. 2026. “<a href="https://doi.org/10.5281/zenodo.23322525">Schedule-Aware Exact Weight Placement for Large Language Models with Limited GPU Memory</a>.” Preprint, Zenodo. doi:10.5281/zenodo.23322525.</span></li>

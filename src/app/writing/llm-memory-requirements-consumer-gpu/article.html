@@ -1,45 +1,24 @@
 <article class="post" id="post-root">
-  <header class="col hero">
+<header class="col hero">
     <h1>How to Run a 14B Model on an 8&nbsp;GB GPU</h1>
-    <p class="deck">Qwen3-14B has 29.5&nbsp;GB of released BF16 weights. This article maps the GPU-memory budget and explains why loading the model one part at a time makes it runnable on an 8&nbsp;GB GPU.</p>
-    <div class="byline"><span>Oney Erge</span><time datetime="2026-09-13">September 13, 2026</time><span>Updated October 14, 2026</span><span>6 min read</span></div>
+    <p class="deck">Qwen3-14B needs 29.5&nbsp;GB for its weights. Loading them one part at a time makes it run on an 8&nbsp;GB laptop GPU.</p>
+    <div class="byline"><span>Oney Erge</span><time datetime="2026-09-13">September 13, 2026</time><span>Updated December 22, 2026</span><span>2 min read</span></div>
   </header>
-
-  <div class="col prose">
-    <p>Qwen3-14B is a 14B-parameter model in the Qwen3 family <a class="cite" href="#ref-1">[1]</a>. Its released BF16 weights need 29.5&nbsp;GB, while my NVIDIA RTX 3080 Laptop GPU has 8&nbsp;GB. Loading the whole model at once is therefore impossible.</p>
-    <p>One option is smaller, approximate weights. The other, examined here, is to keep the released weights outside the GPU and load each part only when the model needs it.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-budget">
-    <h2 id="h-budget">GPU memory during inference</h2>
-    <p>Everything using the GPU competes for the same memory. For this discussion, I divide that memory into five parts:</p>
-    <div class="equation" role="group" aria-label="Equation 1">
-      <math display="block"><msub><mi>M</mi><mtext>sys</mtext></msub><mo>+</mo><msub><mi>M</mi><mtext>rt</mtext></msub><mo>+</mo><msub><mi>M</mi><mi>W</mi></msub><mo>+</mo><msub><mi>M</mi><mtext>KV</mtext></msub><mo>+</mo><msub><mi>M</mi><mtext>act</mtext></msub><mo>&#x2264;</mo><msub><mi>M</mi><mtext>GPU</mtext></msub></math>
-      <span class="eqn">(1)</span>
-    </div>
-    <dl class="terms">
-      <div><dt>M<sub>sys</sub></dt><dd><b>System and display.</b> Memory already in use before the model starts. My laptop used 2.2&nbsp;GB with Windows, a browser, and a code editor open.</dd></div>
-      <div><dt>M<sub>rt</sub></dt><dd><b>GPU software.</b> Memory used by the driver and libraries such as PyTorch.</dd></div>
-      <div><dt>M<sub>W</sub></dt><dd><b>Weights.</b> Fixed by the model and its number format. Calculated below.</dd></div>
-      <div><dt>M<sub>KV</sub></dt><dd><b>Stored keys and values.</b> Memory kept for every token of the input prompt and of the generated answer. It grows as the conversation grows. Explained below.</dd></div>
-      <div><dt>M<sub>act</sub></dt><dd><b>Activations.</b> Temporary results inside the layer that is being computed, released when the layer finishes.</dd></div>
-    </dl>
-    <p>M<sub>GPU</sub> is the memory on the graphics card. GPU makers label memory in binary units, so my "8&nbsp;GB" card holds 8.6&nbsp;GB in the decimal units this post uses throughout. I still call it an "8&nbsp;GB GPU" in prose, but every chart and calculation below uses 8.6&nbsp;GB.</p>
-    <p>That leaves about 6.4&nbsp;GB before model weights, the KV cache, runtime allocations, and activations. Only weights and the KV cache can be calculated from the model; the other terms must be measured on the machine.</p>
-  </section>
-
-  <section class="col prose" aria-labelledby="h-formats">
-    <h2 id="h-formats">Number formats for weights</h2>
-    <p>The weights are by far the largest fixed term in Eq. (1), so the first question is how much memory one weight requires. The memory needed for the weights follows directly from how many there are and how many bytes each one takes:</p>
-    <div class="equation" role="group" aria-label="Equation 2">
-      <math display="block"><msub><mi>M</mi><mi>W</mi></msub><mo>=</mo><mi>N</mi><mo>&#x00D7;</mo><mi>b</mi></math>
-      <span class="eqn">(2)</span>
-    </div>
-    <p class="where">where N is the number of weights and b is the number of bytes each weight uses.</p>
-    <p>Quantization uses fewer bits per weight, lowering b in Eq. (2). It also changes the released values and can reduce accuracy.</p>
-  </section>
-
-  <div class="col block">
+<div class="col prose">
+<p>The weights of Qwen3-14B <a class="cite" href="#ref-1">[1]</a> need more than three times the memory of my laptop GPU. The model can still run there with the original weights, because the GPU does not need all of them at the same time.</p>
+<p>One option is smaller, approximate weights. The other one, which I use here, is to keep the released weights outside the GPU and load each part only when the model needs it.</p>
+</div>
+<section class="col prose" aria-labelledby="h-budget">
+<h2 id="h-budget">What Uses the GPU Memory</h2>
+<p>Everything on the GPU competes for the same memory:</p>
+<ul><li>System and display, 2.2&nbsp;GB on my laptop with Windows, a browser and a code editor open.</li><li>GPU software, i.e. the driver and libraries such as PyTorch.</li><li>Weights, fixed by the model and its number format.</li><li>The KV cache, which <a href="/writing/kv-cache-streamed-inference-consumer-gpu/">grows with the conversation</a>.</li><li>Activations, i.e. temporary results inside the layer that is being computed.</li></ul>
+<p>My "8&nbsp;GB" card <a class="cite" href="#ref-3">[3]</a> holds 8.6&nbsp;GB in the decimal units of this post, so about 6.4&nbsp;GB is left for the model. Only the weights and the KV cache can be calculated, and the rest must be measured on the machine.</p>
+</section>
+<section class="col prose" aria-labelledby="h-formats">
+<h2 id="h-formats">How Large the Weights Are</h2>
+<p>The memory of the weights is their number times the bytes of each one. Qwen3-14B has 14.8 billion weights and is released in BF16 <a class="cite" href="#ref-2">[2]</a>, i.e. 2 bytes per weight, so it needs 29.5&nbsp;GB.</p>
+</section>
+<div class="col block">
     <p class="tcap"><b>Table 1.</b> Common number formats for language model weights. The size under each format is the storage for one weight; 1 byte is 8 bits.</p>
     <div class="tablewrap">
       <table class="responsive-table">
@@ -54,20 +33,14 @@
       </table>
     </div>
   </div>
-
-  <div class="col prose">
-    <p>BF16 is the released format for Qwen3-14B <a class="cite" href="#ref-2">[2]</a>. With 14.8&nbsp;billion weights at 2&nbsp;bytes each, it needs 29.5&nbsp;GB. Eight-bit and 4-bit weights would need about 14.8&nbsp;GB and 7.4&nbsp;GB before format metadata.</p>
-    <p><strong>This series keeps BF16.</strong> Here, exact weights means inference ultimately uses the released BF16 values, not an 8-bit or 4-bit approximation. Matching output tokens is a separate measured result.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-parts">
-    <h2 id="h-parts">Parts of a language model</h2>
-    <p>A token enters through the embedding table, passes through 40 decoder layers in order, and leaves through the output head. Each decoder layer contains about 330M weights; the output head contains about 778M.</p>
-    <p>This sequence is the key: the GPU needs the current part, not all 29.5&nbsp;GB at the same instant.</p>
-    <p>Table 2 applies Eq. (2) to the main parts.</p>
-  </section>
-
-  <div class="table-block block">
+<div class="col prose">
+<p>With 8-bit or 4-bit weights, it would need about 14.8&nbsp;GB or 7.4&nbsp;GB. However, quantization changes the released values and can reduce accuracy <a class="cite" href="#ref-2">[2]</a>. This series keeps BF16.</p>
+</div>
+<section class="col prose" aria-labelledby="h-parts">
+<h2 id="h-parts">Parts of a Language Model</h2>
+<p>A token enters through the embedding table, passes through 40 decoder layers in order, and leaves through the output head. Each of these parts fits on the GPU by itself.</p>
+</section>
+<div class="table-block block">
     <p class="tcap"><b>Table 2.</b> Weights of Qwen3-14B by part, in BF16. Rows may not sum exactly because of rounding.</p>
     <div class="tablewrap">
       <table class="responsive-table">
@@ -82,12 +55,10 @@
       </table>
     </div>
   </div>
-
-  <div class="col prose">
-    <p>Each individual model component fits on the GPU. The problem is keeping all 40 decoder layers resident together: they require about 26.4&nbsp;GB.</p>
-  </div>
-
-  <div class="wide block">
+<div class="col prose">
+<p>However, all 40 decoder layers together do not fit, since they need about 26.4&nbsp;GB (Figure 1).</p>
+</div>
+<div class="wide block">
     <figure class="map" id="fig-map" aria-labelledby="map-cap">
       <div class="legend">
         <span><i class="sw vocab"></i>Embedding table and output head, 1.6&nbsp;GB each</span>
@@ -110,24 +81,17 @@
       <figcaption id="map-cap"><b>Figure 1.</b> Qwen3-14B weights drawn to scale, in the order a token passes through them. The vertical line marks the memory of my 8.6&nbsp;GB GPU. The embedding table and 10 of the 40 decoder layers fit if only weights are considered. With the 2.2&nbsp;GB already used by the system on my laptop, only about 7 decoder layers would fit.</figcaption>
     </figure>
   </div>
-
-  <div class="col prose">
-    <p>The model is larger than the GPU, but it uses its major weight groups one after another.</p>
-  </div>
-
-  <section class="col prose" aria-labelledby="h-streaming">
-    <h2 id="h-streaming">Running one part at a time</h2>
-    <p>Streaming keeps weights outside GPU memory until they are needed. During decoding, the engine loads the embedding table, then each decoder layer in order, then the output head. It releases a part after use and repeats the sequence for the next output token.</p>
-    <p>This trades memory for data movement. The GPU holds the current weights, the KV cache, and temporary work rather than the whole model. The next articles quantify the context-memory cost and the latency of fetching weights from storage.</p>
-  </section>
-
-  <section class="col prose refs-section" aria-labelledby="h-refs">
+<section class="col prose" aria-labelledby="h-streaming">
+<h2 id="h-streaming">Running One Part at a Time</h2>
+<p>With streaming, the engine loads the embedding table, then each decoder layer, then the output head, and releases each part after use. This is repeated for every output token.</p>
+<p>By doing so, memory is traded for data movement. What it costs in time is in <a href="/writing/moving-weights-storage-to-gpu/">Why Weight Offloading Slows Inference</a>.</p>
+</section>
+<section class="col prose refs-section" aria-labelledby="h-refs">
     <h2 id="h-refs">References</h2>
     <ol class="refs">
       <li id="ref-1"><span>Qwen Team. 2025. “<a href="https://qwenlm.github.io/blog/qwen3/">Qwen3: Think Deeper, Act Faster</a>.” April 29, 2025. <a href="https://arxiv.org/abs/2505.09388"><i>Qwen3 Technical Report</i></a>. Model card and configuration: <a href="https://huggingface.co/Qwen/Qwen3-14B">Qwen/Qwen3-14B</a>.</span></li>
       <li id="ref-2"><span>Number formats and quantization: D. Kalamkar et al. 2019, “<a href="https://arxiv.org/abs/1905.12322">A Study of BFLOAT16 for Deep Learning Training</a>”; T. Dettmers et al. 2022, “<a href="https://arxiv.org/abs/2208.07339">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>,” NeurIPS 2022; T. Dettmers and L. Zettlemoyer. 2023, “<a href="https://arxiv.org/abs/2212.09720">The Case for 4-bit Precision: k-bit Inference Scaling Laws</a>,” ICML 2023.</span></li>
       <li id="ref-3"><span>Hardware specifications: <a href="https://technical.city/en/video/GeForce-RTX-3080-mobile">GeForce RTX 3080 Mobile</a>, 8&nbsp;GB GDDR6, 448&nbsp;GB/s memory bandwidth; <a href="https://www.rambus.com/blogs/pci-express-4/">PCIe 4.0 x16</a>, about 32&nbsp;GB/s per direction.</span></li>
-      <li id="ref-4"><span>O. Erge, <a href="https://github.com/oney-erge/Afterimage">Afterimage</a>; measured tools and benchmark details in <a href="https://github.com/oney-erge/Afterimage/blob/main/docs/HOW_IT_WORKS.md"><code>docs/HOW_IT_WORKS.md</code></a>.</span></li>
     </ol>
   </section>
 </article>
