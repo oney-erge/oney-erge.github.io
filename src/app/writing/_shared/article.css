@@ -336,6 +336,7 @@
 .post .hc-own { fill: var(--p-surface); stroke: var(--p-ink); stroke-width: 2; }
 .post .hc-seen { fill: var(--p-surface); stroke: #7f7f7f; stroke-width: 1.2; }
 .post .hc-lost { fill: var(--p-surface); stroke: #7f7f7f; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.post .hc-new { fill: #1a1a1a; }
 .post .hc-band { fill: #eeeeee; }
 .post .hc-faint { fill: #4d4d4d; }
 .post .hc-plain { fill: #4d4d4d; font-weight: 400; }

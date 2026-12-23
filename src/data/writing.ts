@@ -12,6 +12,8 @@ export type WritingPost = {
   slug: string;
   href: string;
   title: string;
+  /** Words of the title that the short list on the homepage leaves out on a phone, so that the title fits on one line. */
+  phoneOmits?: string[];
   /** Page title for search results and link previews, when the visible title uses a label people do not search for. */
   searchTitle?: string;
   /** One line used in series lists. */
@@ -187,6 +189,7 @@ const allPosts: WritingPost[] = [
     slug: "speculative-decoding-streamed-inference",
     href: "/writing/speculative-decoding-streamed-inference/",
     title: "How Speculative Decoding Speeds Up Inference",
+    phoneOmits: ["How "],
     hook: "A small draft model guesses the next tokens and the large model checks them in one pass, with the same output. On my laptop, it made streamed Qwen3-14B almost twice as fast.",
     description:
       "How speculative decoding reduces target-model passes, measured with Qwen3-14B on an 8 GB laptop GPU.",
@@ -209,6 +212,7 @@ const allPosts: WritingPost[] = [
     slug: "speculative-decoding-variants",
     href: "/writing/speculative-decoding-variants/",
     title: "Speculative Decoding: Draft Models, Draft Length and Trees",
+    phoneOmits: ["Speculative Decoding: "],
     searchTitle: "Speculative Decoding: Draft Models and Trees",
     hook: "A separate draft model is only one way to draft. I compare the main ones, and what my laptop tests showed for streamed Qwen3-14B.",
     description:
@@ -233,14 +237,14 @@ const allPosts: WritingPost[] = [
     href: "/writing/speculative-decoding-pard-tree/",
     title: "Speculative Decoding with PARD and a Tree",
     searchTitle: "PARD with a Draft Tree: Faster LLMs, No Training",
-    hook: "PARD is a small public draft model from AMD. With a tree of its guesses, Qwen3 8B ran about 3.8 times as fast as without a draft, with no training.",
+    hook: "PARD is a small public draft model from AMD that guesses many tokens in one run. With a tree of its guesses, Qwen3 8B ran about 3.8 times as fast as without a draft.",
     description:
       "A tree of PARD's guesses is 24 to 32% faster than a chain on five Qwen3 and Llama 3 models, and about 3.8 times as fast as no draft on an RTX 5090.",
     seriesId: "speculative-decoding",
     part: 3,
     status: "published",
     datePublished: "2026-12-22T08:00:00-06:00",
-    dateModified: "2026-12-22T08:00:00-06:00",
+    dateModified: "2026-12-22T18:21:00-06:00",
     dateLabel: "December 22, 2026",
     readingTime: "3 min read",
     tags: ["Speculative decoding", "PARD", "Token trees"],
@@ -255,6 +259,7 @@ const allPosts: WritingPost[] = [
     slug: "decision-model-message-routing",
     href: "/writing/decision-model-message-routing/",
     title: "Routing Agent Messages with a Local Decision Model",
+    phoneOmits: ["Agent ", "Local "],
     searchTitle: "Local Decision Models for Routing Agent Messages",
     hook: "I tested 11 local decision models for routing the messages of my agent. The best fit, d3-lite, is as accurate as the 8B LLM that was doing this before, and it needs half a second on the CPU.",
     description:
@@ -333,6 +338,7 @@ const allPosts: WritingPost[] = [
     slug: "177b-moe-model-locally",
     href: "/writing/177b-moe-model-locally/",
     title: "Running a 177B Mixture-of-Experts Model Locally",
+    phoneOmits: ["Mixture-of-Experts "],
     searchTitle: "Running a 177B MoE Model Locally on One RTX 5090",
     hook: "Qwen3.8-Flash-Next is an 84 GB model, and the GPU in my desktop has 32 GB. How it fits, and how it writes faster than the cloud models I compare it with.",
     description:
