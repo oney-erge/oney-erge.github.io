@@ -1,0 +1,49 @@
+<div class="wide block">
+  <figure class="video" aria-labelledby="video-cap">
+    <video autoplay muted loop controls playsinline preload="metadata" poster="/media/ybm-tour-poster.webp">
+      <source src="/media/ybm-tour.mp4" type="video/mp4">
+      <a href="/media/ybm-tour.mp4">Download the video (MP4, 7 MB)</a>
+    </video>
+    <figcaption id="video-cap"><b>Video.</b> Three real tasks, asked from a phone and replayed from the logs (80&nbsp;s, no sound needed).</figcaption>
+    <details class="transcript">
+      <summary>Transcript</summary>
+      <p>Your computer has your files, your apps and a browser. YBM is an assistant that runs on it. You message it from your phone.</p>
+      <p>Ask your computer a question, from your phone. It checks the machine itself: its inventory tool reads the Steam library. 14 games, about 203&nbsp;GB. The answer came 27 seconds after the question.</p>
+      <p>Ask it to organize a folder of 24 downloads. It plans every move first: 7 folders, by type. Then it stops and asks. Nothing has moved yet. One tap approves this exact operation, once. A receipt lists every move.</p>
+      <p>Ask for something no tool on the computer does. It sets up a project folder for the job, then writes the page itself, line by line. It starts the page and sends you the link, 78 seconds in all.</p>
+      <p>Every task ends with a receipt: what it touched, what ran, and what left the machine.</p>
+    </details>
+  </figure>
+</div>
+<section class="col prose" aria-labelledby="h-what">
+  <h2 id="h-what">What It Does</h2>
+  <p>A chat assistant answers in a window. YBM acts on your computer. You message it from the web console, Telegram or WhatsApp, and it does the work there.</p>
+  <ul>
+    <li>It finds things and answers questions about them, e.g. "Which paper says when the warranty ends?"</li>
+    <li>It organizes, renames and moves files after showing you the plan.</li>
+    <li>It opens web pages, fills in forms and reads what is on the screen.</li>
+    <li>When no tool fits, it writes a small program and runs it.</li>
+    <li>It repeats work on a schedule, or tells you when something changes.</li>
+  </ul>
+  <p>I built it because I wanted to message my own computer and have it do the work. The model runs locally, so there are no API fees and your prompts stay on your computer.</p>
+</section>
+<section class="col prose" aria-labelledby="h-ask">
+  <h2 id="h-ask">How It Asks First</h2>
+  <p>File changes, the terminal, the browser and desktop control are off until you turn them on. File access is limited to the folders that you pick. Then, before it moves your files, it shows the exact moves and waits for your approval.</p>
+  <p>You can also let it work without asking. Even then, anything that spends your money waits for you. Every task ends with a receipt of what it touched, what ran and what left the computer.</p>
+</section>
+<section class="col prose" aria-labelledby="h-start">
+  <h2 id="h-start">How to Start</h2>
+  <ol class="procedure">
+    <li><span>Step 1</span><span>On Windows, download <a href="https://github.com/oney-erge/YBM/releases/latest/download/YBM-Setup.msi">YBM-Setup.msi</a> and open it. Windows says that the publisher is unknown, because the installer is not signed. For macOS and Linux, there is a <a href="https://github.com/oney-erge/YBM#install">one-line install</a>.</span></li>
+    <li><span>Step 2</span><span>YBM opens in your browser and shows the model it found. If there is none, it lists the ones that fit your computer and downloads the one you pick.</span></li>
+    <li><span>Step 3</span><span>Make a test folder with a few files, select it in YBM and allow changes after approval.</span></li>
+    <li><span>Step 4</span><span>Ask: "Organize the files in my test folder by type." Check the plan and approve it. <b>Undo</b> on the receipt moves the files back.</span></li>
+  </ol>
+  <p>I built and tested it with Qwen3.5&nbsp;9B on an 8&nbsp;GB laptop GPU. It works with Ollama, LM Studio and <a href="/projects/localdeploy/">LocalDeploy</a>. Without a GPU, you can use an API key, but then your prompts go to that provider.</p>
+</section>
+<section class="col prose" aria-labelledby="h-know">
+  <h2 id="h-know">Good to Know</h2>
+  <p>In my own tests, 30 of 32 everyday requests passed. On 20 new requests that I wrote down in advance and ran once, 15 passed, below my target of 18. The <a href="https://github.com/oney-erge/YBM/blob/main/docs/MEASURED.md">measured results</a> list every miss.</p>
+  <p>YBM is alpha software and a small model makes mistakes, so start with a test folder. Undo covers moves and renames, not deleted files. I tested it on Windows with a real model; on macOS and Linux only the automatic tests were run.</p>
+</section>

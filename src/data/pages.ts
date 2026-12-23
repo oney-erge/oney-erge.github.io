@@ -200,6 +200,79 @@ export const projectPages: ProjectPage[] = [
       sameAs: ["https://github.com/oney-erge/Afterimage"],
     },
   },
+  {
+    slug: "ybm",
+    href: "/projects/ybm/",
+    name: "YBM",
+    searchTitle: "YBM: A Local AI Assistant for Your Own Computer",
+    deck: "YBM is an assistant for your own computer. It runs on a local AI model, asks before it changes your files and records what it did.",
+    description:
+      "YBM is an open-source AI assistant that works on your own files, web pages and programs with a local model. It asks first and keeps a receipt.",
+    field: "Agent systems",
+    facts: ["Free and open source (MIT)", "Windows, macOS and Linux"],
+    dateModified: "2026-12-22T18:27:00-06:00",
+    cover: { label: "Agent systems", metric: "Asks first", caption: "an assistant for your own computer", note: "Runs on a local 9B model" },
+    actions: [
+      { label: "GitHub", href: "https://github.com/oney-erge/YBM" },
+      { label: "Try the replays", href: "/demo/ybm/" },
+      { label: "Measured results", href: "https://github.com/oney-erge/YBM/blob/main/docs/MEASURED.md" },
+    ],
+    posts: ["decision-model-message-routing"],
+    keywords: ["YBM", "local AI assistant", "local AI agent", "computer automation", "Qwen3.5 9B", "private AI"],
+    schema: {
+      "@type": "SoftwareSourceCode",
+      codeRepository: "https://github.com/oney-erge/YBM",
+      programmingLanguage: ["Python", "TypeScript"],
+      license: "https://github.com/oney-erge/YBM/blob/main/LICENSE",
+      sameAs: ["https://github.com/oney-erge/YBM"],
+    },
+    video: {
+      name: "YBM: message your own computer and have it do the work",
+      description:
+        "An 80-second tour of YBM: from a phone, it counts the games on the computer, organizes a folder of 24 files after an approval and writes a small web page.",
+      src: "/media/ybm-tour.mp4",
+      poster: "/media/ybm-tour-poster.webp",
+      duration: "PT1M20S",
+      uploadDate: "2026-11-20T10:51:43-06:00",
+    },
+  },
+  {
+    slug: "creature-lab",
+    href: "/projects/creature-lab/",
+    name: "Creature Lab",
+    searchTitle: "Creature Lab: Test Why a Walking Robot Falls",
+    deck: "Creature Lab shows which shoves, slopes and weak motors make a simulated robot fall, and why. Then you can keep each fall as a test.",
+    description:
+      "Creature Lab tests the AI controller of a walking robot in MuJoCo on a laptop CPU, explains why it falls and keeps each fall as a regression test.",
+    field: "Robotics",
+    facts: ["Free and open source (Apache 2.0)", "Windows, macOS and Linux"],
+    dateModified: "2026-12-22T18:27:00-06:00",
+    cover: { label: "Robotics", metric: "Why it fell", caption: "tests for walking robots in simulation", note: "Runs on a laptop CPU" },
+    actions: [
+      { label: "Try the recorded demo", href: "/Creature-Lab/" },
+      { label: "GitHub", href: "https://github.com/oney-erge/Creature-Lab" },
+      { label: "PyPI", href: "https://pypi.org/project/creature-lab/" },
+    ],
+    posts: [],
+    keywords: ["Creature Lab", "legged robot testing", "MuJoCo", "robot policy evaluation", "regression test", "Unitree G1", "Isaac Lab"],
+    schema: {
+      "@type": "SoftwareSourceCode",
+      codeRepository: "https://github.com/oney-erge/Creature-Lab",
+      programmingLanguage: "Python",
+      runtimePlatform: "Python 3.11 to 3.14",
+      license: "https://www.apache.org/licenses/LICENSE-2.0",
+      sameAs: ["https://github.com/oney-erge/Creature-Lab", "https://pypi.org/project/creature-lab/"],
+    },
+    video: {
+      name: "Creature Lab: turn a robot's fall into a regression test",
+      description:
+        "A 95-second tour of Creature Lab: the same shove on two versions of a humanoid's controller, why one falls, and how the fall is kept as a test.",
+      src: "/media/creature-lab-video.mp4",
+      poster: "/media/creature-lab-video-poster.webp",
+      duration: "PT1M35S",
+      uploadDate: "2026-12-22T18:27:00-06:00",
+    },
+  },
 ];
 
 export function getPaperPage(slug: string): PaperPage {
