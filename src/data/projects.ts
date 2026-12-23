@@ -34,6 +34,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "ybm-local-ai-agent",
+    page: "ybm",
     name: "YBM",
     repo: "YBM",
     field: "Agent systems",
@@ -87,6 +88,7 @@ export const projects: Project[] = [
   },
   {
     slug: "creature-lab-robot-morphology",
+    page: "creature-lab",
     name: "Creature Lab",
     repo: "Creature-Lab",
     field: "Robotics",
@@ -97,7 +99,7 @@ export const projects: Project[] = [
     visual: "creature",
     replay: "/media/creature-lab-tour.mp4",
     replayLabel: "Watch the 1-minute tour",
-    demo: "/demo/creature-lab/",
+    demo: "/Creature-Lab/",
     demoLabel: "Try the recorded demo",
   },
   {

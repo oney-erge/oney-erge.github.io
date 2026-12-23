@@ -249,7 +249,7 @@ export function ProjectPageView({ slug }: { slug: string }) {
           return { href: paper.href, kind: `Preprint, ${paper.scholarDate.slice(0, 4)}`, title: paper.title };
         })} />
       )}
-      <Cards id="h-posts" title="Related Posts" cards={project.posts.map(postCard)} />
+      {project.posts.length > 0 && <Cards id="h-posts" title="Related Posts" cards={project.posts.map(postCard)} />}
     </Shell>
   );
 }

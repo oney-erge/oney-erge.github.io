@@ -1,0 +1,48 @@
+<div class="wide block">
+  <figure class="video" aria-labelledby="video-cap">
+    <video autoplay muted loop controls playsinline preload="metadata" poster="/media/creature-lab-video-poster.webp">
+      <source src="/media/creature-lab-video.mp4" type="video/mp4">
+      <a href="/media/creature-lab-video.mp4">Download the video (MP4, 8 MB)</a>
+    </video>
+    <figcaption id="video-cap"><b>Video.</b> The same shove on two versions of a robot's controller, and why one of them falls (95&nbsp;s, no sound needed). Simulation. Unitree&nbsp;G1 model: Unitree Robotics, BSD&nbsp;3-Clause.</figcaption>
+    <details class="transcript">
+      <summary>Transcript</summary>
+      <p>A robot's AI controller can pass its training and still fall to a shove, a slope, stairs, a weak motor or late commands, and the training score does not show which ones. Creature Lab: test it in simulation before it reaches the floor.</p>
+      <p>The same shove on two versions of a robot's controller. One falls, the other keeps walking. Creature Lab runs both through the same case.</p>
+      <p>Every fall is explained from the recorded data. Here, the feet slid on the floor and could not catch the body. Change one thing and run it again. With a gentler shove, it keeps walking.</p>
+      <p>Keep the fall as a test and rerun it on every new version. One check-up tries stairs, ramps, rough ground, weak motors, late commands, sensor noise and turns. Find its weakest point: the smallest shove that topples it, from every side. See what to change in training, in mjlab, Isaac Lab or legged_gym.</p>
+      <p>Bring your own robot as a URDF or MuJoCo model, with your policy. Or design one from scratch and see how it moves.</p>
+    </details>
+  </figure>
+</div>
+<section class="col prose" aria-labelledby="h-why">
+  <h2 id="h-why">Why Test a Walking Robot</h2>
+  <p>A walking robot is usually controlled by a policy, i.e. a neural network that sets its joint angles many times a second. A new version can be better in training and still fall because of a shove or a slow motor.</p>
+  <p>For example, two public policies for the Unitree&nbsp;Go2 were tested. The one trained on rough ground climbed stairs that the other could not. However, it also fell to side shoves that the other one always survived.</p>
+</section>
+<section class="col prose" aria-labelledby="h-what">
+  <h2 id="h-what">What It Does</h2>
+  <ul>
+    <li>It runs the old and the new policy through the same shoves, slopes, stairs, weak motors, late commands, etc.</li>
+    <li>It explains every fall from the recorded data, such as where the weight went relative to the feet.</li>
+    <li>It finds the smallest shove that topples the robot.</li>
+    <li>It keeps a fall as a small file and runs it again on the next version, on your computer or in CI.</li>
+  </ul>
+  <p>It runs in the MuJoCo physics simulator on a laptop CPU. You can start with an included robot, or bring your own model and policy from Isaac Lab, mjlab or unitree_rl_gym.</p>
+  <p>One of my biggest research interests is the intersection of physics and AI. Creature Lab is the part of my sandbox that tests the AI against physics.</p>
+</section>
+<section class="col prose" aria-labelledby="h-start">
+  <h2 id="h-start">How to Start</h2>
+  <p>You can try the <a href="/Creature-Lab/">recorded demo</a> in the browser first. Select <b>Play the crash test</b>, and the same humanoid takes the same shove with two different policies.</p>
+  <ol class="procedure">
+    <li><span>Step 1</span><span>Install it with <code>pip install "creature-lab[app]"</code>. It needs Python 3.11 to 3.14.</span></li>
+    <li><span>Step 2</span><span>Type <code>creature-lab</code> and press Enter. It opens in your browser. Keep the terminal open while you use it.</span></li>
+    <li><span>Step 3</span><span>Select <b>Try the sample test</b>. The second policy falls under a shove that the first one survives, so the app reports a regression.</span></li>
+    <li><span>Step 4</span><span>Select <b>Watch Leaning checkpoint</b> to see the fall.</span></li>
+  </ol>
+</section>
+<section class="col prose" aria-labelledby="h-know">
+  <h2 id="h-know">Good to Know</h2>
+  <p>This is a simulation. It is useful for comparing policies and as a first check, and a policy that passes here can still fall on a real floor. The results have not been compared with a log from a physical robot yet. Legged robots and robot arms are supported, but not wheeled robots or drones.</p>
+  <p>The robot models and policies belong to their makers and keep their own licenses. Creature Lab is not affiliated with them.</p>
+</section>
