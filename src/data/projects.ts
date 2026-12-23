@@ -108,10 +108,10 @@ export const projects: Project[] = [
     name: "SegCraft",
     repo: "SegCraft-Semantic-Segmentation",
     field: "Computer vision",
-    outcome: "Train, compare, and run semantic segmentation from one platform.",
+    outcome: "Train a segmentation model on your own images and keep it.",
     detail:
-      "One setup trains a segmentation model, compares it, and runs it on images or videos.",
-    tags: ["Semantic segmentation", "Model comparison", "Video inference"],
+      "It checks your labels, trains and compares models, and runs the best one on images or videos.",
+    tags: ["Semantic segmentation", "Training on your images", "Video inference"],
     visual: "segcraft",
   },
 ];
