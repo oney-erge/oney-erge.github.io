@@ -86,10 +86,10 @@ export function ProjectVisual({ project }: { project: Project }) {
       <LoopingVideo
         src="/media/segcraft-demo.mp4"
         poster="/media/segcraft-preview.webp"
-        label="SegCraft dashcam video beside a semantic segmentation overlay"
+        label="Street video beside the SegCraft result, with road, buildings, trees and cars in color"
         className={`${styles.previewVideo} ${styles.containImage}`}
       />
-      <span className={styles.visualCode}>CONFIG / TRAIN / INFER</span>
+      <span className={styles.visualCode}>CHECK / TRAIN / PREDICT</span>
     </div>
   );
 }
