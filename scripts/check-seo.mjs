@@ -291,8 +291,8 @@ for (const file of htmlFiles) {
   for (const match of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>/gi)) {
     const url = parseInternalPageUrl(match[1], expectedUrl);
     if (!url) continue;
-    // The Creature Lab repository publishes this folder of the domain itself.
-    if (url.pathname === "/Creature-Lab/") continue;
+    // These repositories publish their folder of the domain themselves.
+    if (["/Creature-Lab/", "/AgentGymnasium/"].includes(url.pathname)) continue;
 
     const target = localOutputPath(url);
     if (!target) {
