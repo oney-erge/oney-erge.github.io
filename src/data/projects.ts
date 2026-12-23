@@ -79,12 +79,13 @@ export const projects: Project[] = [
     name: "AgentGymnasium",
     repo: "AgentGymnasium",
     field: "Agent evaluation",
-    outcome: "Watch an agent build, then compare what changed.",
+    outcome: "Give an AI agent something to build, and let physics test it.",
     detail:
-      "Run a physics challenge, inspect the agent's tool calls, and compare recorded attempts.",
-    tags: ["Agent evaluation", "Physics challenges", "Recorded evidence"],
+      "The agent designs a bridge, a sorter or a creature. A physics engine runs the design, scores it, and tells the agent what failed.",
+    tags: ["Agent evaluation", "Physics challenges", "MCP server"],
     visual: "agentgymnasium",
-    replay: "https://oney-physics-replays.hazycow18.chatgpt.site/agentgymnasium.html",
+    demo: "/AgentGymnasium/",
+    demoLabel: "Pick the bridge that holds",
   },
   {
     slug: "creature-lab-robot-morphology",

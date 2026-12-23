@@ -57,12 +57,12 @@ export function ProjectVisual({ project }: { project: Project }) {
     return (
       <div className={`${className} ${styles.agentgymnasiumVisual}`}>
         <LoopingVideo
-          src="/media/agentgymnasium-replay.mp4"
-          poster="/media/agentgymnasium-replay-poster.webp"
-          label="AgentGymnasium: Qwen3.5 9B, a local model on a laptop CPU, solves the bridge challenge: the crate rolls down the ramp and across the decks the model built over the ravine, which glow under its weight, to the flag"
+          src="/media/agentgymnasium-bridges.mp4"
+          poster="/media/agentgymnasium-bridges-poster.webp"
+          label="AgentGymnasium: two models design a bridge with the same spans. The crate crosses the first one. The second one lies 10 cm lower, and its timber beam breaks when the crate drops onto it"
           className={`${styles.previewVideo} ${styles.coverImage}`}
         />
-        <span className={styles.visualCode}>BRIDGE / QWEN3.5 9B, LOCAL</span>
+        <span className={styles.visualCode}>TWO MODELS / ONE VALLEY</span>
       </div>
     );
   }
