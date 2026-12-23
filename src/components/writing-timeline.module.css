@@ -225,21 +225,65 @@
     text-align: left;
   }
 
+  /* The title gets the whole width; the number, topic and reading time share one small line under it. */
   .row {
-    grid-template-columns: 1.4rem minmax(0, 1fr);
-    row-gap: 0.3rem;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0.2rem 0.6rem;
     align-items: baseline;
+    padding-block: 0.6rem;
   }
 
-  .rowTitle {
+  .rowCopy,
+  .rowHead,
+  .detailed .rowHead {
+    display: contents;
+  }
+
+  .rowTitle,
+  .detailed .rowTitle {
+    display: block;
+    grid-area: 1 / 1 / auto / -1;
+    font-size: 0.94rem;
+    line-height: 1.35;
+    text-wrap: balance;
     white-space: normal;
   }
 
-  .tag {
-    grid-column: 2;
-    justify-self: start;
+  .detailed .rowTitle {
+    font-size: 1.08rem;
   }
 
+  .notOnPhone {
+    display: none;
+  }
+
+  .rowHook {
+    grid-area: 2 / 1 / auto / -1;
+    font-size: 0.93rem;
+  }
+
+  .rowNumber,
+  .tag,
+  .rowTime {
+    grid-row: 3;
+  }
+
+  .rowNumber {
+    font-size: 0.76rem;
+  }
+
+  .tag {
+    padding: 0;
+    background: none;
+  }
+
+  .rowTime,
+  .detailed .rowTime {
+    margin-left: 0;
+    font-size: 0.74rem;
+  }
+
+  .detailed .rowNumber,
   .detailed .tag {
     margin-top: 0;
   }

@@ -1,8 +1,22 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { getSeries, type WritingPost } from "@/data/writing";
 import styles from "./writing-timeline.module.css";
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** The title, with the words that a phone leaves out marked. The full title stays in the page. */
+function ShortTitle({ post }: { post: WritingPost }) {
+  const parts: ReactNode[] = [];
+  let rest = post.title;
+  for (const words of post.phoneOmits ?? []) {
+    const at = rest.indexOf(words);
+    if (at < 0) throw new Error(`"${words}" is not in the title "${post.title}"`);
+    parts.push(rest.slice(0, at), <span className={styles.notOnPhone} key={words}>{words}</span>);
+    rest = rest.slice(at + words.length);
+  }
+  return <>{parts}{rest}</>;
+}
 
 /**
  * Every post on one numbered line, newest at the top, grouped under the month it was published.
@@ -52,7 +66,7 @@ export function WritingByMonth({
                   <span className={styles.rowNumber} aria-hidden="true">{n}</span>
                   <span className={styles.rowCopy}>
                     <span className={styles.rowHead}>
-                      <span className={styles.rowTitle}>{post.title}</span>
+                      <span className={styles.rowTitle}>{showHook ? post.title : <ShortTitle post={post} />}</span>
                       <span className={styles.rowTime}>{post.readingTime.replace(/ read$/, "")}</span>
                     </span>
                     {showHook && <span className={styles.rowHook}>{post.hook}</span>}
